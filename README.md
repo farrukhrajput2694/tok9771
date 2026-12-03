@@ -1,5 +1,10 @@
 # TOK//9771
 
+[![Latest release](https://img.shields.io/github/v/release/farrukhrajput2694/tok9771?label=latest&color=00e5ff)](https://github.com/farrukhrajput2694/tok9771/releases/latest)
+
+**[Download the latest APK](https://github.com/farrukhrajput2694/tok9771/releases/latest/download/tok9771-1.7.apk)** ·
+**[All releases](https://github.com/farrukhrajput2694/tok9771/releases)**
+
 An Android app that automates the "next token" flow for SMS short code **9771**:
 
 1. Listens for an incoming SMS from **9771**.
