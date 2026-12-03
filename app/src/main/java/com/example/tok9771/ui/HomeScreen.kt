@@ -1,0 +1,814 @@
+﻿@file:OptIn(ExperimentalLayoutApi::class)
+
+package com.example.tok9771.ui
+
+import android.Manifest
+import android.os.Build
+import android.os.PowerManager
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.tok9771.AutoSendReceiver
+import com.example.tok9771.Prefs
+import com.example.tok9771.R
+import com.example.tok9771.Scheduler
+import com.example.tok9771.SendTiming
+import com.example.tok9771.SmsInbox
+import com.example.tok9771.SmsParser
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.util.Locale
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun HomeScreen(
+    tick: Int,
+    focusUpdate: Int,
+    onRefresh: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenActivity: () -> Unit,
+    snackbar: SnackbarHostState
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    val scrollState = rememberScrollState()
+    var updateCardY by remember { mutableIntStateOf(0) }
+    LaunchedEffect(focusUpdate, updateCardY) {
+        if (focusUpdate > 0 && updateCardY > 0) {
+            scrollState.animateScrollTo((updateCardY - 16).coerceAtLeast(0))
+        }
+    }
+
+    val date = remember(tick) { Prefs.getNextTokenDate(context) }
+    val expiryMinute = remember(tick) { Prefs.getExpiryMinute(context) }
+    val tokenNumber = remember(tick) { Prefs.getTokenNumber(context) }
+    val vehicle = remember(tick) { Prefs.getVehicleNumber(context) }
+    val amount = remember(tick) { Prefs.getAmountRupees(context) }
+    val lastBody = remember(tick) { Prefs.getLastSmsBody(context) }
+    val receivedAt = remember(tick) { Prefs.getLastReceivedAt(context) }
+    val effectiveSend = remember(tick) { Scheduler.effectiveSendMinute(context) }
+    val reminders = remember(tick) { Scheduler.effectiveReminderMinutes(context) }
+    val followSmsTime = remember(tick) { Scheduler.isUsingSmsExpiry(context) }
+    val autoSendOn = remember(tick) { Prefs.isAutoSendEnabled(context) }
+    val sentForDate = date != null && Prefs.isAlreadySentFor(context, date)
+    val logs = remember(tick) { Prefs.getLogs(context) }
+
+    var now by remember { mutableStateOf(LocalDateTime.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = LocalDateTime.now()
+            delay(1_000)
+        }
+    }
+
+    var confirmSend by remember { mutableStateOf(false) }
+    val today = now.toLocalDate()
+    val daysToDate = date?.let { ChronoUnit.DAYS.between(today, it) } ?: 0
+    val expiryDateTime = if (date != null && expiryMinute != null) {
+        date.atTime(expiryMinute / 60, expiryMinute % 60)
+    } else {
+        null
+    }
+    val sendDateTime = date?.atTime(effectiveSend / 60, effectiveSend % 60)
+
+    val missingSetup = remember(tick) {
+        buildList {
+            if (!hasPermission(context, Manifest.permission.RECEIVE_SMS)) add("Receive SMS")
+            if (!hasPermission(context, Manifest.permission.SEND_SMS)) add("Send SMS")
+            if (Build.VERSION.SDK_INT >= 33 &&
+                !hasPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+            ) {
+                add("Notifications")
+            }
+            if (!Scheduler.canUseExactAlarms(context)) add("Exact alarms")
+            val batteryOk = context.getSystemService(PowerManager::class.java)
+                ?.isIgnoringBatteryOptimizations(context.packageName) ?: true
+            if (!batteryOk) add("Background activity")
+        }
+    }
+
+    fun scanInbox() {
+        val sms = SmsInbox.latestFrom9771(context)
+        if (sms == null) {
+            scope.launch {
+                snackbar.showSnackbar("No 9771 SMS found, or SMS permission is missing.")
+            }
+            return
+        }
+        val parsed = SmsParser.parseDetails(sms.body, sms.timestampMillis)
+        if (parsed != null) {
+            Prefs.saveTokenDate(context, parsed, sms.body, sms.timestampMillis)
+            Scheduler.reschedule(context)
+            onRefresh()
+            scope.launch {
+                snackbar.showSnackbar("Found token for ${parsed.date.format(Prefs.dateFormatter)}")
+            }
+        } else {
+            Prefs.addLog(context, "Last 9771 SMS has no date: ${sms.body.take(120)}")
+            onRefresh()
+            scope.launch { snackbar.showSnackbar("No date found in the last 9771 SMS.") }
+        }
+    }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(scrollState)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        if (date == null) {
+            EmptyHeroCard(
+                onScan = { scanInbox() },
+                onSetDate = {
+                    openDatePicker(context, LocalDate.now()) { picked ->
+                        Prefs.setManualDate(context, picked)
+                        Scheduler.reschedule(context)
+                        onRefresh()
+                    }
+                }
+            )
+        } else {
+            HeroCard(
+                date = date,
+                daysToDate = daysToDate,
+                pill = when {
+                    sentForDate -> "SENT"
+                    date.isBefore(today) -> "PASSED"
+                    date == today -> "TODAY"
+                    daysToDate == 1L -> "TOMORROW"
+                    else -> "IN $daysToDate DAYS"
+                },
+                headlineLabel = when {
+                    sentForDate -> "STATUS"
+                    expiryDateTime != null && now.isBefore(expiryDateTime) -> "EXPIRES IN"
+                    sendDateTime != null && now.isBefore(sendDateTime) -> "AUTO-SEND IN"
+                    date.isAfter(today) -> "NEXT TOKEN"
+                    else -> "STATUS"
+                },
+                headline = when {
+                    sentForDate -> "TOK sent"
+                    expiryDateTime != null && now.isBefore(expiryDateTime) ->
+                        formatDuration(Duration.between(now, expiryDateTime))
+                    sendDateTime != null && now.isBefore(sendDateTime) ->
+                        formatDuration(Duration.between(now, sendDateTime))
+                    date.isAfter(today) -> "$daysToDate day(s)"
+                    else -> "Window closed"
+                },
+                supporting = when {
+                    sentForDate -> "The automatic send is already done for this date."
+                    expiryDateTime != null && now.isBefore(expiryDateTime) ->
+                        "Valid until ${Scheduler.formatMinute(expiryMinute!!)} on " +
+                            date.format(Prefs.dateFormatter)
+                    sendDateTime != null && now.isBefore(sendDateTime) ->
+                        "TOK goes to 9771 at ${Scheduler.formatMinute(effectiveSend)}"
+                    date.isAfter(today) ->
+                        "Token date ${date.format(Prefs.dateFormatter)}"
+                    else -> "The token time has passed. Send TOK now or set a new date."
+                },
+                progress = tokenProgress(date, expiryDateTime, receivedAt, now),
+                tokenNumber = tokenNumber,
+                vehicle = vehicle,
+                amount = amount,
+                sendLine = when {
+                    sentForDate -> "TOK already sent for this date"
+                    sendDateTime != null && now.isBefore(sendDateTime) ->
+                        "TOK in ${formatDuration(Duration.between(now, sendDateTime))} " +
+                            "Â· ${Scheduler.formatMinute(effectiveSend)}"
+                    autoSendOn -> "Auto-send is on Â· ${Scheduler.formatMinute(effectiveSend)}"
+                    else -> "Auto-send is off"
+                },
+                onSendNow = { confirmSend = true },
+                onScan = { scanInbox() },
+                onChangeDate = {
+                    openDatePicker(context, date) { picked ->
+                        Prefs.setManualDate(context, picked)
+                        Scheduler.reschedule(context)
+                        onRefresh()
+                    }
+                }
+            )
+        }
+
+        if (missingSetup.isNotEmpty()) {
+            SetupCard(missing = missingSetup, onOpenSettings = onOpenSettings)
+        }
+
+        if (date != null) {
+            ScheduleCard(
+                date = date,
+                expiryMinute = expiryMinute,
+                reminders = reminders,
+                sendMinute = effectiveSend,
+                followSmsTime = followSmsTime,
+                sent = sentForDate
+            )
+        }
+
+        RecentActivityCard(logs = logs, onOpenActivity = onOpenActivity)
+
+        Box(
+            Modifier.onGloballyPositioned {
+                updateCardY = it.positionInParent().y.toInt()
+            }
+        ) {
+            UpdateCard(tick = tick, snackbar = snackbar)
+        }
+
+        if (lastBody != null && date != null) {
+            HudCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SectionHeader("Last 9771 message")
+                    Text(
+                        lastBody,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(4.dp))
+    }
+
+    if (confirmSend) {
+        AlertDialog(
+            onDismissRequest = { confirmSend = false },
+            icon = { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null) },
+            title = { Text("Send TOK now?") },
+            text = { Text("This immediately sends the SMS \"TOK\" to 9771.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmSend = false
+                        context.sendBroadcast(
+                            IntentFactory.sendNow(context)
+                        )
+                        scope.launch { snackbar.showSnackbar("TOK handed to the mobile network.") }
+                    }
+                ) {
+                    Text("Send")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmSend = false }) { Text("Cancel") }
+            }
+        )
+    }
+}
+
+@Composable
+private fun HeroCard(
+    date: LocalDate,
+    daysToDate: Long,
+    pill: String,
+    headlineLabel: String,
+    headline: String,
+    supporting: String,
+    progress: Float?,
+    tokenNumber: String?,
+    vehicle: String?,
+    amount: Int?,
+    sendLine: String,
+    onSendNow: () -> Unit,
+    onScan: () -> Unit,
+    onChangeDate: () -> Unit
+) {
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress ?: 0f,
+        label = "token-progress"
+    )
+    val accent = when {
+        pill == "SENT" -> TokPalette.Green
+        pill == "PASSED" -> TokPalette.Pink
+        pill == "TODAY" -> TokPalette.Amber
+        else -> TokPalette.Cyan
+    }
+    val textColor = MaterialTheme.colorScheme.onBackground
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = CutCornerShape(20.dp),
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.45f))
+    ) {
+        Box(
+            Modifier.background(
+                Brush.linearGradient(
+                    listOf(
+                        Color(0xFF0A1826),
+                        Color(0xFF080B14),
+                        Color(0xFF150C28)
+                    )
+                )
+            )
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(3.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(accent, TokPalette.Violet, TokPalette.Green)
+                        )
+                    )
+            )
+
+            Column(
+                Modifier
+                    .padding(20.dp)
+                    .animateContentSize(),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text(
+                            "TARGET // ${date.format(Prefs.dateFormatter).uppercase()}",
+                            style = MaterialTheme.typography.labelSmall,
+                            letterSpacing = 1.6.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = accent
+                        )
+                        Text(
+                            "NEXT TOKEN WINDOW",
+                            style = MaterialTheme.typography.labelSmall,
+                            letterSpacing = 1.4.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    StatusPill(label = pill, color = accent)
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        headline,
+                        style = MaterialTheme.typography.displaySmall.copy(
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 44.sp,
+                            letterSpacing = 1.sp
+                        ),
+                        color = textColor
+                    )
+                    Text(
+                        headlineLabel.uppercase(),
+                        style = MaterialTheme.typography.labelMedium,
+                        letterSpacing = 2.4.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = accent
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        supporting,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                if (progress != null) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        ProgressRing(
+                            progress = animatedProgress,
+                            color = accent,
+                            modifier = Modifier.size(66.dp)
+                        )
+                        Column(
+                            Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                "WINDOW UTILISATION",
+                                style = MaterialTheme.typography.labelSmall,
+                                letterSpacing = 1.2.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            NeonProgressBar(progress = animatedProgress, height = 9.dp)
+                            Text(
+                                "Elapsed time between the token SMS and its expiry.",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+
+                if (tokenNumber != null || vehicle != null || amount != null) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        tokenNumber?.let { InfoChip("Token $it", icon = Icons.Filled.Star) }
+                        vehicle?.let { InfoChip(it, icon = Icons.Filled.Place) }
+                        amount?.let { InfoChip("Rs $it", icon = Icons.Filled.CheckCircle) }
+                    }
+                }
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PulseDot(color = accent)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        sendLine,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                GradientButton("Send TOK now", onClick = onSendNow)
+
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onScan,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            Icons.Filled.Refresh,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text("Scan inbox")
+                    }
+                    OutlinedButton(
+                        onClick = onChangeDate,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            Icons.Filled.DateRange,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text("Change date")
+                    }
+                }
+            }
+
+            HudCorners(
+                color = accent.copy(alpha = 0.55f),
+                modifier = Modifier.matchParentSize()
+            )
+        }
+    }
+}
+
+@Composable
+private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = CutCornerShape(20.dp),
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, TokPalette.Cyan.copy(alpha = 0.4f))
+    ) {
+        Box(
+            Modifier.background(
+                Brush.linearGradient(
+                    listOf(Color(0xFF08131E), Color(0xFF080B14), Color(0xFF100A22))
+                )
+            )
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(3.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(TokPalette.Cyan, TokPalette.Violet)
+                        )
+                    )
+            )
+            Column(
+                Modifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier
+                            .size(46.dp)
+                            .background(
+                                TokPalette.Cyan.copy(alpha = 0.12f),
+                                CutCornerShape(11.dp)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.ic_logo_mark),
+                            contentDescription = null,
+                            modifier = Modifier.size(38.dp)
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            "SYSTEM IDLE",
+                            style = MaterialTheme.typography.labelSmall,
+                            letterSpacing = 1.8.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TokPalette.Cyan
+                        )
+                        Text(
+                            "AWAITING TOKEN SIGNAL",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = FontFamily.Monospace
+                            ),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+
+                Text(
+                    "When the 9771 token message arrives, the app reads the date, expiry time, " +
+                        "token number and vehicle number, then arms the reminder and the " +
+                        "automatic TOK send.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                NeonProgressBar(progress = 0.02f, height = 5.dp)
+
+                GradientButton("Scan inbox", onClick = onScan)
+                OutlinedButton(
+                    onClick = onSetDate,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Set date manually")
+                }
+            }
+            HudCorners(
+                color = TokPalette.Cyan.copy(alpha = 0.5f),
+                modifier = Modifier.matchParentSize()
+            )
+        }
+    }
+}
+
+@Composable
+private fun SetupCard(missing: List<String>, onOpenSettings: () -> Unit) {
+    HudCard(Modifier.fillMaxWidth(), accent = TokPalette.Amber) {
+        Row(
+            Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier
+                    .size(38.dp)
+                    .background(TokPalette.Amber.copy(alpha = 0.14f), CutCornerShape(10.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Filled.Warning,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = TokPalette.Amber
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "Finish setup",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    missing.joinToString(", "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            TextButton(onClick = onOpenSettings) {
+                Text("Review", color = TokPalette.Amber)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScheduleCard(
+    date: LocalDate,
+    expiryMinute: Int?,
+    reminders: Set<Int>,
+    sendMinute: Int,
+    followSmsTime: Boolean,
+    sent: Boolean
+) {
+    val items = buildList {
+        if (expiryMinute != null) {
+            add(ScheduleItem(expiryMinute, "Token expires", "From the SMS", Icons.Filled.Info))
+        }
+        reminders.forEach { minute ->
+            add(ScheduleItem(minute, "Reminder", "Notification with Send TOK now", Icons.Filled.Notifications))
+        }
+        add(
+            ScheduleItem(
+                sendMinute,
+                if (sent) "TOK sent" else "Send TOK",
+                if (followSmsTime && expiryMinute != null) {
+                    "3 minutes after expiry"
+                } else {
+                    "Fallback time"
+                },
+                Icons.AutoMirrored.Filled.Send
+            )
+        )
+    }.sortedBy { it.minute }
+
+    HudCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SectionHeader("Plan for ${date.format(shortDateFormatter)}")
+                if (followSmsTime && expiryMinute != null) {
+                    Text(
+                        "follows SMS",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+            items.forEach { item ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Surface(
+                        shape = CircleShape,
+                        color = if (item.accent) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.secondaryContainer
+                        }
+                    ) {
+                        Icon(
+                            item.icon,
+                            contentDescription = null,
+                            modifier = Modifier.padding(7.dp).size(16.dp),
+                            tint = if (item.accent) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            }
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        Scheduler.formatMinute(item.minute),
+                        style = MaterialTheme.typography.titleSmall.copy(fontFamily = FontFamily.Monospace),
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.width(54.dp)
+                    )
+                    Column(Modifier.weight(1f)) {
+                        Text(item.title, style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            item.subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private data class ScheduleItem(
+    val minute: Int,
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector,
+    val accent: Boolean = false
+)
+
+@Composable
+private fun RecentActivityCard(logs: List<String>, onOpenActivity: () -> Unit) {
+    HudCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SectionHeader("Recent activity")
+                TextButton(onClick = onOpenActivity) { Text("View all") }
+            }
+            if (logs.isEmpty()) {
+                Text(
+                    "Nothing yet. The app logs every SMS, reminder and send here.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                logs.take(3).forEach { line ->
+                    Text(
+                        "â€¢ $line",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
+
+private val shortDateFormatter: DateTimeFormatter
+    get() = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
+
+private fun tokenProgress(
+    date: LocalDate,
+    expiry: LocalDateTime?,
+    receivedAt: Long,
+    now: LocalDateTime
+): Float? {
+    if (expiry == null) return null
+    val start = if (receivedAt > 0) {
+        Instant.ofEpochMilli(receivedAt).atZone(ZoneId.systemDefault()).toLocalDateTime()
+    } else {
+        date.atStartOfDay()
+    }
+    if (!expiry.isAfter(start)) return 1f
+    val total = Duration.between(start, expiry).seconds.toFloat()
+    val elapsed = Duration.between(start, now).seconds.toFloat()
+    return (elapsed / total).coerceIn(0f, 1f)
+}
+
+private object IntentFactory {
+    fun sendNow(context: android.content.Context) =
+        android.content.Intent(context, AutoSendReceiver::class.java)
+            .setAction(AutoSendReceiver.ACTION_NOW)
+}

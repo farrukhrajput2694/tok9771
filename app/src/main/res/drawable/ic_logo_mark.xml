@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Soft neon halo around the hex frame -->
+    <path
+        android:pathData="M24,2 L43.5,13.2 L43.5,34.8 L24,46 L4.5,34.8 L4.5,13.2 Z"
+        android:strokeColor="#3300E5FF"
+        android:strokeWidth="3.5"
+        android:fillColor="#00000000" />
+
+    <!-- Glass hex body -->
+    <path
+        android:pathData="M24,4 L41.5,14.1 L41.5,33.9 L24,44 L6.5,33.9 L6.5,14.1 Z"
+        android:strokeColor="#E600E5FF"
+        android:strokeWidth="1.3"
+        android:fillColor="#E6070D17" />
+
+    <!-- Inner top edge highlight -->
+    <path
+        android:pathData="M6.5,14.1 L24,4 L41.5,14.1"
+        android:strokeColor="#9900FFA3"
+        android:strokeWidth="1"
+        android:fillColor="#00000000" />
+
+    <!-- Neon T crossbar -->
+    <path android:pathData="M13.5,16.2 h21 v4.8 h-21 z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="13.5"
+                android:startY="16.2"
+                android:endX="34.5"
+                android:endY="21"
+                android:type="linear">
+                <item android:offset="0" android:color="#FF00E5FF" />
+                <item android:offset="0.55" android:color="#FF8BF3FF" />
+                <item android:offset="1" android:color="#FF8A5CFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Neon T stem -->
+    <path android:pathData="M21.6,20.8 h4.8 v15 h-4.8 z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="24"
+                android:startY="20.8"
+                android:endX="24"
+                android:endY="35.8"
+                android:type="linear">
+                <item android:offset="0" android:color="#FF8A5CFF" />
+                <item android:offset="1" android:color="#FF00FFA3" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Base underline -->
+    <path
+        android:pathData="M16.5,36.4 h15 v1.5 h-15 z"
+        android:fillColor="#B300FFA3" />
+
+    <!-- Orbit arc -->
+    <path
+        android:pathData="M38.2,27.5 a6,6 0 0 1 -3.2,5.2"
+        android:strokeColor="#CC00FFA3"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+
+    <!-- Spark dots -->
+    <path
+        android:pathData="M39.6,20.4 a1.1,1.1 0 1,0 0,2.2 a1.1,1.1 0 1,0 0,-2.2"
+        android:fillColor="#FF8A5CFF" />
+    <path
+        android:pathData="M10.4,30.2 a1,1 0 1,0 0,2 a1,1 0 1,0 0,-2"
+        android:fillColor="#FF00E5FF" />
+</vector>
