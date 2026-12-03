@@ -139,4 +139,22 @@ class SmsParserTest {
     fun returnsNullWhenNoDate() {
         assertNull(SmsParser.parse("Your token request is being processed.", at("2026-01-01"), zone))
     }
+
+    @Test
+    fun parsesAFullyUrduMonthName() {
+        val sample = "یہ ٹوکن 08:17 05-نومبر تک قابلِ استعمال ہے۔"
+        assertEquals(
+            LocalDate.of(2026, 11, 5),
+            SmsParser.parse(sample, at("2026-11-01"), zone)
+        )
+    }
+
+    @Test
+    fun parsesUrduMonthBeforeTheDay() {
+        val sample = "یہ ٹوکن 08:17 نومبر 05 تک قابلِ استعمال ہے۔"
+        assertEquals(
+            LocalDate.of(2026, 11, 5),
+            SmsParser.parse(sample, at("2026-11-01"), zone)
+        )
+    }
 }

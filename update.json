@@ -1,6 +1,6 @@
 {
-  "versionCode": 8,
-  "versionName": "1.7",
-  "apkUrl": "tok9771-1.7.apk",
-  "notes": "Branded cold-start splash, a green update badge on the Home tab, a Share action for the activity log, and automatic updates from GitHub Releases."
+  "versionCode": 9,
+  "versionName": "1.8",
+  "apkUrl": "tok9771-1.8.apk",
+  "notes": "Token detection is now more reliable: Scan inbox checks recent messages instead of only the newest 9771 SMS, recognises token messages from alphanumeric senders, understands Urdu month names, and explains exactly what the scan found."
 }

@@ -6,23 +6,24 @@ import android.content.pm.PackageManager
 import android.provider.Telephony
 import androidx.core.content.ContextCompat
 
-/** Reads the most recent SMS from 9771 out of the phone's inbox. */
+/** Reads recent SMS out of the phone's inbox. */
 object SmsInbox {
 
-    data class Message(val body: String, val timestampMillis: Long)
+    /** How many recent inbox messages to inspect when looking for a token. */
+    const val DEFAULT_LIMIT = 80
+
+    fun hasReadPermission(context: Context): Boolean =
+        ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) ==
+            PackageManager.PERMISSION_GRANTED
 
     /**
-     * Returns the newest *received* SMS from 9771.
+     * Returns up to [limit] received SMS messages, newest first, without filtering by sender.
      *
      * Only the inbox is queried, because the app also sends "TOK" to 9771; those outgoing
      * messages live in the sent folder and must never be mistaken for a token SMS.
      */
-    fun latestFrom9771(context: Context): Message? {
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            return null
-        }
+    fun recent(context: Context, limit: Int = DEFAULT_LIMIT): List<SmsRecord> {
+        if (!hasReadPermission(context)) return emptyList()
 
         val projection = arrayOf(
             Telephony.Sms.BODY,
@@ -42,17 +43,20 @@ object SmsInbox {
                 val dateIndex = cursor.getColumnIndexOrThrow(Telephony.Sms.DATE)
                 val addressIndex = cursor.getColumnIndexOrThrow(Telephony.Sms.ADDRESS)
 
-                while (cursor.moveToNext()) {
-                    val address = cursor.getString(addressIndex)
-                    if (!SenderFilter.is9771(address)) continue
-                    val body = cursor.getString(bodyIndex).orEmpty()
-                    val date = cursor.getLong(dateIndex)
-                    return Message(body, date)
+                buildList {
+                    while (size < limit && cursor.moveToNext()) {
+                        add(
+                            SmsRecord(
+                                sender = cursor.getString(addressIndex),
+                                body = cursor.getString(bodyIndex).orEmpty(),
+                                timestampMillis = cursor.getLong(dateIndex)
+                            )
+                        )
+                    }
                 }
-                null
-            }
+            }.orEmpty()
         } catch (_: Exception) {
-            null
+            emptyList()
         }
     }
 }

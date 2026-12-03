@@ -37,7 +37,6 @@ class SmsReceiver : BroadcastReceiver() {
                 val sender = message.originatingAddress
                     ?: message.displayOriginatingAddress
                     ?: return@mapNotNull null
-                if (!SenderFilter.is9771(sender)) return@mapNotNull null
                 Triple(
                     sender,
                     message.messageBody.orEmpty(),
@@ -45,14 +44,29 @@ class SmsReceiver : BroadcastReceiver() {
                 )
             }
             .groupBy { it.first }
-            .forEach { (_, parts) ->
+            .forEach { (sender, parts) ->
                 val body = parts.joinToString(" ") { it.second }
                 val receivedAt = parts.minOf { it.third }
-                handle9771Message(context, body, receivedAt)
+                when {
+                    SenderFilter.is9771(sender) ->
+                        handleTokenMessage(context, body, receivedAt, sender)
+
+                    // Some operators deliver short codes under an alphanumeric ID such as
+                    // "FIRS". Fall back to the message content so those are not lost.
+                    TokenSmsMatcher.looksLikeToken(body) -> {
+                        Prefs.addLog(context, "Token SMS arrived from non-9771 sender: $sender")
+                        handleTokenMessage(context, body, receivedAt, sender)
+                    }
+                }
             }
     }
 
-    private fun handle9771Message(context: Context, body: String, receivedAt: Long) {
+    private fun handleTokenMessage(
+        context: Context,
+        body: String,
+        receivedAt: Long,
+        sender: String = "9771"
+    ) {
         val details = SmsParser.parseDetails(body, receivedAt, ZoneId.systemDefault())
 
         if (details != null) {
@@ -68,18 +82,18 @@ class SmsReceiver : BroadcastReceiver() {
                 Notifier.CHANNEL_AUTOMATION,
                 "Next token date saved",
                 "The next 9771 token is due on ${date.format(Prefs.dateFormatter)}.$expiryText",
-                bigText = "Date found in SMS from 9771: ${date.format(Prefs.dateFormatter)}.$expiryText\n\nMessage: $body",
+                bigText = "Date found in SMS from $sender: ${date.format(Prefs.dateFormatter)}.$expiryText\n\nMessage: $body",
                 actions = listOf(
                     "Open app" to Notifier.openAppPendingIntent(context, NOTIFY_ID + 1)
                 )
             )
         } else {
-            Prefs.addLog(context, "SMS from 9771 did not contain a date: ${body.take(120)}")
+            Prefs.addLog(context, "SMS from $sender did not contain a date: ${body.take(120)}")
             Notifier.show(
                 context,
                 NOTIFY_ID + 2,
                 Notifier.CHANNEL_AUTOMATION,
-                "9771 message received — no date found",
+                "$sender message received — no date found",
                 "Open the app to set the token date manually.",
                 bigText = body,
                 actions = listOf(

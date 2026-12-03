@@ -147,9 +147,9 @@ The manifest is a small JSON file and can also be hosted anywhere with HTTPS:
 
 ```json
 {
-  "versionCode": 8,
-  "versionName": "1.7",
-  "apkUrl": "tok9771-1.7.apk",
+  "versionCode": 9,
+  "versionName": "1.8",
+  "apkUrl": "tok9771-1.8.apk",
   "notes": "What changed in this version"
 }
 ```
@@ -160,7 +160,20 @@ The manifest is a small JSON file and can also be hosted anywhere with HTTPS:
 
 When the SMS omits it, a date that has already passed relative to the message is treated as next year. A message that arrives up to **2 days late** stays in the current year instead of jumping a year ahead, so a delayed SMS is handled sensibly.
 
-Supported date forms: `05-Nov`, `5 Nov`, `5th November`, `5-Nov-2026`, `2026-11-05`, `05/11/2026`. If the message contains no recognizable date, the app notifies you and you can set the date manually.
+Supported date forms: `05-Nov`, `5 Nov`, `5th November`, `5-Nov-2026`, `2026-11-05`, `05/11/2026`, and Urdu month names such as `05 نومبر`. If the message contains no recognizable date, the app notifies you and you can set the date manually.
+
+### Token SMS not detected?
+
+**Scan inbox** looks through the 80 most recent inbox messages, not just the newest one, and
+accepts token messages from alphanumeric sender IDs (such as `FIRS`) when the text talks about
+a token/fuel relief and contains a date. If the scan still fails:
+
+1. Check **Settings → Permissions** — **Read SMS inbox** must be granted for the scan (and
+   **Receive SMS** for automatic detection).
+2. Open **Activity** and read the newest scan entry. It now records the sender and body of the
+   9771 message (or the senders of recent messages) so the reason is visible.
+3. If the message uses a date format the parser does not know, set the token date manually
+   with **Change date** on Home and please share the message text so support can be added.
 
 ## Customising
 

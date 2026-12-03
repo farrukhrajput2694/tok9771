@@ -73,8 +73,9 @@ import com.example.tok9771.Prefs
 import com.example.tok9771.R
 import com.example.tok9771.Scheduler
 import com.example.tok9771.SendTiming
+import com.example.tok9771.SenderFilter
 import com.example.tok9771.SmsInbox
-import com.example.tok9771.SmsParser
+import com.example.tok9771.TokenSmsMatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Duration
@@ -142,6 +143,7 @@ fun HomeScreen(
     val missingSetup = remember(tick) {
         buildList {
             if (!hasPermission(context, Manifest.permission.RECEIVE_SMS)) add("Receive SMS")
+            if (!hasPermission(context, Manifest.permission.READ_SMS)) add("Read SMS")
             if (!hasPermission(context, Manifest.permission.SEND_SMS)) add("Send SMS")
             if (Build.VERSION.SDK_INT >= 33 &&
                 !hasPermission(context, Manifest.permission.POST_NOTIFICATIONS)
@@ -156,25 +158,57 @@ fun HomeScreen(
     }
 
     fun scanInbox() {
-        val sms = SmsInbox.latestFrom9771(context)
-        if (sms == null) {
+        if (!SmsInbox.hasReadPermission(context)) {
+            Prefs.addLog(context, "Inbox scan failed: Read SMS permission is not granted")
             scope.launch {
-                snackbar.showSnackbar("No 9771 SMS found, or SMS permission is missing.")
+                snackbar.showSnackbar("Read SMS permission is missing — grant it in Settings.")
             }
             return
         }
-        val parsed = SmsParser.parseDetails(sms.body, sms.timestampMillis)
-        if (parsed != null) {
-            Prefs.saveTokenDate(context, parsed, sms.body, sms.timestampMillis)
+
+        val recent = SmsInbox.recent(context)
+        if (recent.isEmpty()) {
+            Prefs.addLog(context, "Inbox scan found no SMS messages")
+            scope.launch { snackbar.showSnackbar("No SMS messages found in the inbox.") }
+            return
+        }
+
+        val match = TokenSmsMatcher.findNewestToken(recent)
+        if (match != null) {
+            Prefs.saveTokenDate(context, match.details, match.record.body, match.record.timestampMillis)
             Scheduler.reschedule(context)
             onRefresh()
+            val source = if (match.fromKnownSender) {
+                ""
+            } else {
+                " (sender ${match.record.sender ?: "unknown"})"
+            }
+            Prefs.addLog(
+                context,
+                "Inbox scan saved token for ${match.details.date.format(Prefs.dateFormatter)}$source"
+            )
             scope.launch {
-                snackbar.showSnackbar("Found token for ${parsed.date.format(Prefs.dateFormatter)}")
+                snackbar.showSnackbar("Found token for ${match.details.date.format(Prefs.dateFormatter)}")
             }
         } else {
-            Prefs.addLog(context, "Last 9771 SMS has no date: ${sms.body.take(120)}")
-            onRefresh()
-            scope.launch { snackbar.showSnackbar("No date found in the last 9771 SMS.") }
+            val recent9771 = recent.firstOrNull { SenderFilter.is9771(it.sender) }
+            if (recent9771 != null) {
+                Prefs.addLog(
+                    context,
+                    "Inbox scan: 9771 SMS has no token date: ${recent9771.body.take(160)}"
+                )
+                scope.launch {
+                    snackbar.showSnackbar("9771 SMS found but no token date. See Activity log.")
+                }
+            } else {
+                Prefs.addLog(
+                    context,
+                    "Inbox scan: no 9771 token SMS. Recent: ${TokenSmsMatcher.describeRecent(recent)}"
+                )
+                scope.launch {
+                    snackbar.showSnackbar("No 9771 token SMS found. See Activity log.")
+                }
+            }
         }
     }
 

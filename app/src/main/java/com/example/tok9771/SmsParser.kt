@@ -33,12 +33,20 @@ object SmsParser {
         val amountRupees: Int? = null
     )
 
-    private val months = mapOf(
+    private val englishMonths = mapOf(
         "jan" to 1, "feb" to 2, "mar" to 3, "apr" to 4, "may" to 5, "jun" to 6,
         "jul" to 7, "aug" to 8, "sep" to 9, "oct" to 10, "nov" to 11, "dec" to 12
     )
 
-    private val monthAlternation = months.keys.joinToString("|")
+    /** Fully Urdu month names, in case the operator localises the whole date. */
+    private val urduMonths = mapOf(
+        "جنوری" to 1, "فروری" to 2, "مارچ" to 3, "اپریل" to 4,
+        "مئی" to 5, "جون" to 6, "جولائی" to 7, "اگست" to 8,
+        "ستمبر" to 9, "اکتوبر" to 10, "نومبر" to 11, "دسمبر" to 12
+    )
+
+    private val monthAlternation = englishMonths.keys.joinToString("|")
+    private val urduMonthAlternation = urduMonths.keys.joinToString("|")
 
     private val dayMonth = Regex(
         "(?<!\\d)([0-9]{1,2})\\s*[-/.\\s]\\s*($monthAlternation)[a-z]*\\b",
@@ -58,6 +66,16 @@ object SmsParser {
     private val isoDate = Regex("(?<!\\d)(20[0-9]{2})[-/]([0-9]{1,2})[-/]([0-9]{1,2})(?!\\d)")
 
     private val numericDate = Regex("(?<!\\d)([0-9]{1,2})[-/]([0-9]{1,2})[-/](20[0-9]{2})(?!\\d)")
+
+    /** "05 نومبر" / "۵ نومبر". */
+    private val dayMonthUrdu = Regex(
+        "(?<!\\d)([0-9]{1,2})\\s*[-/.\\s]\\s*($urduMonthAlternation)"
+    )
+
+    /** "نومبر 05". */
+    private val monthDayUrdu = Regex(
+        "($urduMonthAlternation)\\s*([0-9]{1,2})(?!\\d)"
+    )
 
     /** Time of day, optionally with am/pm. */
     private val timeOfDay = Regex(
@@ -124,19 +142,31 @@ object SmsParser {
         }
 
         dayMonth.findAll(normalized).forEach { m ->
-            val month = months[m.groupValues[2].take(3).lowercase(Locale.ROOT)] ?: return@forEach
+            val month = englishMonths[m.groupValues[2].take(3).lowercase(Locale.ROOT)] ?: return@forEach
             safeDate(year, month, m.groupValues[1].toInt())
                 ?.let { matches += RawDate(it, m.range.first, m.range.last + 1, true) }
         }
 
         dayOrdinalMonth.findAll(normalized).forEach { m ->
-            val month = months[m.groupValues[2].take(3).lowercase(Locale.ROOT)] ?: return@forEach
+            val month = englishMonths[m.groupValues[2].take(3).lowercase(Locale.ROOT)] ?: return@forEach
             safeDate(year, month, m.groupValues[1].toInt())
                 ?.let { matches += RawDate(it, m.range.first, m.range.last + 1, true) }
         }
 
         monthDay.findAll(normalized).forEach { m ->
-            val month = months[m.groupValues[1].take(3).lowercase(Locale.ROOT)] ?: return@forEach
+            val month = englishMonths[m.groupValues[1].take(3).lowercase(Locale.ROOT)] ?: return@forEach
+            safeDate(year, month, m.groupValues[2].toInt())
+                ?.let { matches += RawDate(it, m.range.first, m.range.last + 1, true) }
+        }
+
+        dayMonthUrdu.findAll(normalized).forEach { m ->
+            val month = urduMonths[m.groupValues[2]] ?: return@forEach
+            safeDate(year, month, m.groupValues[1].toInt())
+                ?.let { matches += RawDate(it, m.range.first, m.range.last + 1, true) }
+        }
+
+        monthDayUrdu.findAll(normalized).forEach { m ->
+            val month = urduMonths[m.groupValues[1]] ?: return@forEach
             safeDate(year, month, m.groupValues[2].toInt())
                 ?.let { matches += RawDate(it, m.range.first, m.range.last + 1, true) }
         }

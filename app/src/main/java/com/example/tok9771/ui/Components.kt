@@ -402,7 +402,7 @@ private fun BrandWordmark(
 fun BrandBar(
     armed: Boolean,
     modifier: Modifier = Modifier,
-    version: String = "1.7"
+    version: String = "1.8"
 ) {
     Column(
         modifier
