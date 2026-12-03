@@ -1,6 +1,6 @@
 {
   "versionCode": 8,
   "versionName": "1.7",
-  "apkUrl": "app-debug.apk",
-  "notes": "Branded cold-start splash, a green update badge on the Home tab, and a Share action for the activity log."
+  "apkUrl": "tok9771-1.7.apk",
+  "notes": "Branded cold-start splash, a green update badge on the Home tab, a Share action for the activity log, and automatic updates from GitHub Releases."
 }

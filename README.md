@@ -99,12 +99,46 @@ On Xiaomi / Redmi / POCO, Huawei, Oppo, Vivo, Realme and Samsung, also open the 
 
 ## Updating the app
 
-The app can update itself without the Play Store. Each build has a higher `versionCode`; the
-Home screen has an **Update center** that checks your update file and installs the new APK.
+Updates ship through **GitHub Releases**:
+<https://github.com/farrukhrajput2694/tok9771/releases>. The app is pre-linked to the stable
+manifest URL
+`https://github.com/farrukhrajput2694/tok9771/releases/latest/download/update.json`, which
+always resolves to the newest published release — so a fresh install finds updates with no
+manual setup.
 
-1. Build the APK and put it online somewhere with an **HTTPS** link (a GitHub release asset,
-   your own server, any static host).
-2. Publish a small `update.json` next to it (a template is in the project root):
+To publish a new version:
+
+1. Bump `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. Update the `notes` text in `update.json` (it becomes the release notes).
+3. Commit, then push a tag that matches the version:
+
+   ```powershell
+   git commit -am "Release 1.8"
+   git tag v1.8
+   git push origin main --tags
+   ```
+
+4. The **Publish release** workflow builds and tests the APK, then creates the `v1.8`
+   release with `tok9771-1.8.apk` and a generated `update.json` attached.
+
+GitHub's `releases/latest/download/...` link always points at the newest non-prerelease
+release, so the in-app URL never changes. With **Automatic update check** on (default), the
+app checks quietly at most once an hour when it opens; you can also tap **Check for updates
+now** in Settings or the Update center.
+
+When a newer `versionCode` is found, a persistent banner appears under the brand bar on every
+tab. Tap it to jump to the Update center, then tap **Download & install** and confirm the
+Android installer. The first time, Android asks you to allow installs from TOK//9771.
+
+If the URL is not reachable (or you downloaded the APK another way), **Install APK file**
+lets you pick a downloaded APK from the phone and install it directly.
+
+The update keeps your settings, token date and logs only if it is signed with the same key.
+The release workflow signs with the same debug keystore used for local builds (stored as the
+`DEBUG_KEYSTORE_BASE64` Actions secret), so signatures match across machines. Keep that secret
+in sync with `~/.android/debug.keystore` when you move to a new computer.
+
+The manifest is a small JSON file and can also be hosted anywhere with HTTPS:
 
 ```json
 {
@@ -116,21 +150,6 @@ Home screen has an **Update center** that checks your update file and installs t
 ```
 
 `apkUrl` can be a full `https://` link or a file name relative to `update.json`.
-
-3. In the app, open the **Update center**, tap **Set update URL** once and paste the link to
-   `update.json`. With **Automatic update check** on (Settings → App updates), the app checks
-   quietly at most once an hour when it opens. You can also tap the refresh button or
-   **Check for updates now** at any time.
-4. When a newer `versionCode` is found, a persistent banner appears under the brand bar on every
-   tab. Tap it to jump to the Update center, then tap **Download & install** and confirm the
-   Android installer. The first time, Android asks you to allow installs from TOK//9771.
-
-If the URL is not reachable (or you downloaded the APK another way), **Install APK file**
-lets you pick a downloaded `app-debug.apk` from the phone and install it directly.
-
-The update keeps your settings, token date and logs only if it is signed with the same key.
-Local debug builds are signed with this machine's debug keystore, so rebuild on the same
-machine (or keep your own release keystore) when publishing updates.
 
 ## The date year is inferred
 
