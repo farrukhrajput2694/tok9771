@@ -16,13 +16,37 @@ android {
         versionName = "1.7"
     }
 
+    // CI passes TOK_KEYSTORE_PATH so published APKs are signed with the same key as
+    // local builds (required for in-place updates). Without it the default debug
+    // keystore is used, which is what happens during normal local development.
+    val externalKeystore = System.getenv("TOK_KEYSTORE_PATH")?.let { file(it) }
+    val useExternalKeystore = externalKeystore != null && externalKeystore.exists()
+    if (useExternalKeystore) {
+        signingConfigs {
+            create("sideload") {
+                storeFile = externalKeystore
+                storePassword = System.getenv("TOK_KEYSTORE_PASSWORD") ?: "android"
+                keyAlias = System.getenv("TOK_KEY_ALIAS") ?: "androiddebugkey"
+                keyPassword = System.getenv("TOK_KEY_PASSWORD") ?: "android"
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            if (useExternalKeystore) {
+                signingConfig = signingConfigs.getByName("sideload")
+            }
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            if (useExternalKeystore) {
+                signingConfig = signingConfigs.getByName("sideload")
+            }
         }
     }
 
