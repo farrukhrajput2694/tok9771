@@ -1,6 +1,6 @@
 package com.example.tok9771.ui
 
-import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -13,116 +13,144 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Neon palette shared by the custom surfaces (MaterialTheme keeps semantic roles). */
+/**
+ * Lumen palette: a deep, low-glare night canvas with a periwinkle → teal accent.
+ * The old names are kept so existing screens keep compiling while the whole app
+ * moves to the softer, more premium look.
+ */
 object TokPalette {
-    val Cyan = Color(0xFF00E5FF)
-    val Ice = Color(0xFF8BF3FF)
-    val Violet = Color(0xFF8A5CFF)
-    val Magenta = Color(0xFFC34DFF)
-    val Green = Color(0xFF00FFA3)
-    val Amber = Color(0xFFFFC857)
-    val Pink = Color(0xFFFF4D6D)
-    val Void = Color(0xFF05070D)
-    val Panel = Color(0xFF0A111A)
-    val PanelTop = Color(0xFF0C1A28)
+    val Cyan = Color(0xFF7DD3FC)
+    val Ice = Color(0xFFBAE6FD)
+    val Violet = Color(0xFFA78BFA)
+    val Magenta = Color(0xFFD8B4FE)
+    val Green = Color(0xFF34D399)
+    val Amber = Color(0xFFFBBF24)
+    val Pink = Color(0xFFFB7185)
+    val Void = Color(0xFF070A10)
+    val Panel = Color(0xFF0E141D)
+    val PanelTop = Color(0xFF141C28)
+
+    /** Primary brand accents. */
+    val Indigo = Color(0xFF8B9DFF)
+    val Teal = Color(0xFF5EEAD4)
 }
 
-fun neonBrush(): Brush = Brush.linearGradient(listOf(TokPalette.Cyan, TokPalette.Violet))
+/** Primary gradient used for buttons, active states and key highlights. */
+fun neonBrush(): Brush = Brush.linearGradient(listOf(TokPalette.Indigo, TokPalette.Teal))
 
-fun energyBrush(): Brush =
-    Brush.linearGradient(listOf(TokPalette.Green, TokPalette.Cyan, TokPalette.Violet))
+/** Slightly richer gradient for large primary actions. */
+fun energyBrush(): Brush = Brush.linearGradient(
+    listOf(TokPalette.Indigo, TokPalette.Cyan, TokPalette.Teal)
+)
 
-fun brandBrush(): Brush =
-    Brush.linearGradient(listOf(TokPalette.Cyan, TokPalette.Ice, TokPalette.Violet))
+/** Airy wordmark gradient. */
+fun brandBrush(): Brush = Brush.linearGradient(
+    listOf(Color(0xFFB6C1FF), TokPalette.Cyan, TokPalette.Teal)
+)
 
 /** Soft halo used behind the logo and key numbers. */
 fun haloBrush(color: Color): Brush = Brush.radialGradient(
-    colors = listOf(color.copy(alpha = 0.35f), color.copy(alpha = 0.12f), Color.Transparent)
+    colors = listOf(color.copy(alpha = 0.30f), color.copy(alpha = 0.10f), Color.Transparent)
 )
 
-private val FuturisticColors = darkColorScheme(
-    primary = TokPalette.Cyan,
-    onPrimary = Color(0xFF00161C),
-    primaryContainer = Color(0xFF06323B),
-    onPrimaryContainer = Color(0xFFA6F7FF),
-    secondary = TokPalette.Violet,
-    onSecondary = Color(0xFF170033),
-    secondaryContainer = Color(0xFF241443),
-    onSecondaryContainer = Color(0xFFE0D2FF),
-    tertiary = TokPalette.Green,
-    onTertiary = Color(0xFF00190F),
-    tertiaryContainer = Color(0xFF033528),
-    onTertiaryContainer = Color(0xFF8CFFD0),
+private val LumenColors = darkColorScheme(
+    primary = TokPalette.Indigo,
+    onPrimary = Color(0xFF0A1024),
+    primaryContainer = Color(0xFF1D2A55),
+    onPrimaryContainer = Color(0xFFDDE4FF),
+    secondary = TokPalette.Teal,
+    onSecondary = Color(0xFF04231F),
+    secondaryContainer = Color(0xFF0E3B37),
+    onSecondaryContainer = Color(0xFFB8FFF4),
+    tertiary = TokPalette.Amber,
+    onTertiary = Color(0xFF2A1D00),
+    tertiaryContainer = Color(0xFF3D2E07),
+    onTertiaryContainer = Color(0xFFFFE7A8),
     error = TokPalette.Pink,
-    onError = Color(0xFF3A0010),
-    errorContainer = Color(0xFF3A0A16),
-    onErrorContainer = Color(0xFFFFD9E0),
+    onError = Color(0xFF3A0715),
+    errorContainer = Color(0xFF4A1622),
+    onErrorContainer = Color(0xFFFFD9DF),
     background = TokPalette.Void,
-    onBackground = Color(0xFFE6F7FF),
-    surface = Color(0xFF070B12),
-    onSurface = Color(0xFFDCEFFF),
-    surfaceVariant = Color(0xFF121C28),
-    onSurfaceVariant = Color(0xFF8FA6B8),
-    outline = Color(0xFF2A3F52),
-    outlineVariant = Color(0xFF16232F),
-    surfaceDim = Color(0xFF05070D),
-    surfaceBright = Color(0xFF1A2432),
-    surfaceContainerLowest = Color(0xFF04060A),
-    surfaceContainerLow = Color(0xFF080D15),
-    surfaceContainer = Color(0xFF0A111A),
-    surfaceContainerHigh = Color(0xFF0D1621),
-    surfaceContainerHighest = Color(0xFF111C29),
-    inverseSurface = Color(0xFFDCEFFF),
-    inverseOnSurface = Color(0xFF0A111A),
-    inversePrimary = Color(0xFF006874)
+    onBackground = Color(0xFFE9EEF7),
+    surface = Color(0xFF0B1119),
+    onSurface = Color(0xFFE4EAF3),
+    surfaceVariant = Color(0xFF151D29),
+    onSurfaceVariant = Color(0xFF93A1B5),
+    outline = Color(0xFF2B3747),
+    outlineVariant = Color(0xFF1B2532),
+    surfaceDim = Color(0xFF070A10),
+    surfaceBright = Color(0xFF202B3B),
+    surfaceContainerLowest = Color(0xFF060910),
+    surfaceContainerLow = Color(0xFF090F17),
+    surfaceContainer = Color(0xFF0E141D),
+    surfaceContainerHigh = Color(0xFF131B26),
+    surfaceContainerHighest = Color(0xFF18212E),
+    inverseSurface = Color(0xFFE4EAF3),
+    inverseOnSurface = Color(0xFF0E141D),
+    inversePrimary = Color(0xFF3F51B5)
 )
 
-private val FuturisticShapes = Shapes(
-    extraSmall = CutCornerShape(4.dp),
-    small = CutCornerShape(8.dp),
-    medium = CutCornerShape(14.dp),
-    large = CutCornerShape(20.dp),
-    extraLarge = CutCornerShape(28.dp)
+private val LumenShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(32.dp)
 )
 
-private val FuturisticTypography = Typography().let { base ->
+private val LumenTypography = Typography().let { base ->
     base.copy(
         displaySmall = base.displaySmall.copy(
-            fontFamily = FontFamily.Monospace,
+            fontFamily = FontFamily.SansSerif,
             fontWeight = FontWeight.Bold,
-            letterSpacing = 1.sp
+            letterSpacing = (-0.8).sp
         ),
         headlineSmall = base.headlineSmall.copy(
+            fontFamily = FontFamily.SansSerif,
             fontWeight = FontWeight.Bold,
-            letterSpacing = 0.6.sp
+            letterSpacing = (-0.3).sp
         ),
         titleLarge = base.titleLarge.copy(
+            fontFamily = FontFamily.SansSerif,
             fontWeight = FontWeight.Bold,
-            letterSpacing = 0.6.sp
+            letterSpacing = (-0.2).sp
         ),
-        titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+        titleMedium = base.titleMedium.copy(
+            fontFamily = FontFamily.SansSerif,
+            fontWeight = FontWeight.SemiBold
+        ),
+        titleSmall = base.titleSmall.copy(
+            fontFamily = FontFamily.SansSerif,
+            fontWeight = FontWeight.SemiBold
+        ),
+        bodyLarge = base.bodyLarge.copy(fontFamily = FontFamily.SansSerif),
+        bodyMedium = base.bodyMedium.copy(fontFamily = FontFamily.SansSerif),
+        bodySmall = base.bodySmall.copy(fontFamily = FontFamily.SansSerif),
         labelLarge = base.labelLarge.copy(
+            fontFamily = FontFamily.SansSerif,
             fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.2.sp
+            letterSpacing = 0.2.sp
         ),
         labelMedium = base.labelMedium.copy(
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.2.sp
+            fontFamily = FontFamily.SansSerif,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = 0.2.sp
         ),
         labelSmall = base.labelSmall.copy(
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.4.sp
+            fontFamily = FontFamily.SansSerif,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = 0.3.sp
         )
     )
 }
 
-/** The app is intentionally dark-only to keep the HUD/neon look consistent. */
+/** The app is intentionally dark-only to keep the night dashboard consistent. */
 @Composable
 fun TokTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = FuturisticColors,
-        typography = FuturisticTypography,
-        shapes = FuturisticShapes,
+        colorScheme = LumenColors,
+        typography = LumenTypography,
+        shapes = LumenShapes,
         content = content
     )
 }

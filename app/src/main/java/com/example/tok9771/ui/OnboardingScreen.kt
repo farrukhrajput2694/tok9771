@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Notifications
@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -86,9 +85,9 @@ fun OnboardingScreen(
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        Color(0xFF08131E),
+                        Color(0xFF0B111B),
                         TokPalette.Void,
-                        Color(0xFF100A22)
+                        Color(0xFF0C0A16)
                     )
                 )
             )
@@ -101,69 +100,67 @@ fun OnboardingScreen(
             Box(contentAlignment = Alignment.Center) {
                 Box(
                     Modifier
-                        .size(56.dp)
-                        .background(haloBrush(TokPalette.Cyan), CircleShape)
+                        .size(54.dp)
+                        .background(haloBrush(TokPalette.Indigo), CircleShape)
                 )
                 Box(
                     Modifier
                         .size(42.dp)
-                        .clip(CutCornerShape(11.dp))
-                        .background(neonBrush())
-                        .padding(1.5.dp)
+                        .clip(RoundedCornerShape(13.dp))
+                        .background(brandBrush())
+                        .padding(1.dp)
                 ) {
                     Box(
                         Modifier
                             .fillMaxSize()
-                            .clip(CutCornerShape(10.dp))
-                            .background(Color(0xFF060D16)),
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color(0xFF0B1119)),
                         contentAlignment = Alignment.Center
                     ) {
                         Image(
                             painter = painterResource(R.drawable.ic_logo_mark),
                             contentDescription = null,
-                            modifier = Modifier.size(34.dp)
+                            modifier = Modifier.size(33.dp)
                         )
                     }
                 }
             }
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     "TOK//9771",
                     style = MaterialTheme.typography.titleMedium,
-                    fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = 2.sp
+                    letterSpacing = 0.2.sp
                 )
                 Text(
-                    "FUEL RELIEF AUTOPILOT",
+                    "Fuel relief autopilot",
                     style = MaterialTheme.typography.labelSmall,
-                    letterSpacing = 1.6.sp,
-                    color = TokPalette.Cyan
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             TextButton(onClick = onFinish) { Text("Skip") }
         }
 
-        Spacer(Modifier.height(14.dp))
-        NeonProgressBar(progress = (page + 1f) / pages.size, height = 3.dp)
+        Spacer(Modifier.height(18.dp))
+        NeonProgressBar(progress = (page + 1f) / pages.size, height = 4.dp)
         Spacer(Modifier.height(14.dp))
 
         Spacer(Modifier.weight(1f))
 
         val current = pages[page]
-        val accent = if (current.accent) TokPalette.Cyan else TokPalette.Violet
+        val accent = if (current.accent) TokPalette.Teal else TokPalette.Indigo
         Surface(
-            shape = CutCornerShape(22.dp),
-            color = accent.copy(alpha = 0.12f),
-            border = BorderStroke(1.dp, accent.copy(alpha = 0.4f)),
-            modifier = Modifier.size(96.dp)
+            shape = RoundedCornerShape(26.dp),
+            color = accent.copy(alpha = 0.10f),
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.26f)),
+            modifier = Modifier.size(94.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     current.icon,
                     contentDescription = null,
-                    modifier = Modifier.size(44.dp),
+                    modifier = Modifier.size(42.dp),
                     tint = accent
                 )
             }
@@ -172,10 +169,9 @@ fun OnboardingScreen(
         Spacer(Modifier.height(28.dp))
 
         Text(
-            current.title.uppercase(),
+            current.title,
             style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 0.6.sp
+            fontWeight = FontWeight.Bold
         )
         Spacer(Modifier.height(10.dp))
         Text(
@@ -187,14 +183,11 @@ fun OnboardingScreen(
         if (lastPage) {
             Spacer(Modifier.height(20.dp))
             Surface(
-                shape = CutCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                border = BorderStroke(
-                    1.dp,
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
-                )
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                border = BorderStroke(1.dp, Color(0x14FFFFFF))
             ) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     PermissionLine("Receive & read SMS")
                     PermissionLine("Send SMS")
                     PermissionLine("Notifications")
@@ -219,7 +212,7 @@ fun OnboardingScreen(
                 Box(
                     Modifier
                         .padding(horizontal = 4.dp)
-                        .size(if (index == page) 22.dp else 8.dp, 8.dp)
+                        .size(if (index == page) 22.dp else 7.dp, 7.dp)
                         .background(
                             if (index == page) {
                                 MaterialTheme.colorScheme.primary
@@ -266,7 +259,7 @@ private fun PermissionLine(text: String) {
             Icons.Filled.Star,
             contentDescription = null,
             modifier = Modifier.size(14.dp),
-            tint = MaterialTheme.colorScheme.primary
+            tint = TokPalette.Teal
         )
         Spacer(Modifier.width(8.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium)

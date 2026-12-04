@@ -4,14 +4,14 @@
         <shape android:shape="rectangle">
             <gradient
                 android:angle="315"
-                android:startColor="#0A1830"
-                android:centerColor="#05070D"
-                android:endColor="#160A2A"
+                android:startColor="#111A28"
+                android:centerColor="#070A10"
+                android:endColor="#130F1E"
                 android:type="linear" />
         </shape>
     </item>
 
-    <!-- Soft cyan halo behind the mark -->
+    <!-- Soft indigo halo behind the mark -->
     <item
         android:width="200dp"
         android:height="200dp"
@@ -20,9 +20,9 @@
             <gradient
                 android:type="radial"
                 android:gradientRadius="100dp"
-                android:startColor="#3300E5FF"
-                android:centerColor="#1200E5FF"
-                android:endColor="#0000E5FF" />
+                android:startColor="#338B9DFF"
+                android:centerColor="#128B9DFF"
+                android:endColor="#008B9DFF" />
         </shape>
     </item>
 

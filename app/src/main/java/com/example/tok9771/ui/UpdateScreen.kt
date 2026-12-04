@@ -30,10 +30,10 @@ fun UpdateScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text(
-            "SYSTEM // UPDATES",
+            "Updates",
             style = MaterialTheme.typography.labelSmall,
-            letterSpacing = 1.8.sp,
-            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.2.sp,
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.primary
         )
         Text(

@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
@@ -111,14 +111,14 @@ fun SettingsScreen(
                 Box(
                     Modifier
                         .size(42.dp)
-                        .clip(CutCornerShape(11.dp))
+                        .clip(RoundedCornerShape(13.dp))
                         .background(neonBrush())
-                        .padding(1.5.dp)
+                        .padding(1.dp)
                 ) {
                     Box(
                         Modifier
                             .fillMaxSize()
-                            .clip(CutCornerShape(10.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .background(Color(0xFF060D16)),
                         contentAlignment = Alignment.Center
                     ) {
@@ -133,10 +133,10 @@ fun SettingsScreen(
             Spacer(Modifier.size(12.dp))
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    "CONFIG // CONTROL",
+                    "Preferences",
                     style = MaterialTheme.typography.labelSmall,
-                    letterSpacing = 1.8.sp,
-                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.2.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(

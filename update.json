@@ -1,6 +1,6 @@
 {
-  "versionCode": 12,
-  "versionName": "1.11",
-  "apkUrl": "tok9771-1.11.apk",
-  "notes": "Fixed the update flow: the app no longer keeps offering a version you already installed, a new build shows an Install update card on Home, and one tap downloads, verifies, and opens the Android installer. Install permission is requested once and the installer opens automatically when you return."
+  "versionCode": 13,
+  "versionName": "1.12",
+  "apkUrl": "tok9771-1.12.apk",
+  "notes": "A calmer, more premium look: soft aurora background, rounded glass cards, refined typography and a modern bottom bar, while every SMS 9771 automation stays exactly the same. The one-tap update flow from 1.11 is included."
 }

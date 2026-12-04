@@ -25,9 +25,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.CutCornerShape
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -392,17 +391,17 @@ private fun HeroCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = CutCornerShape(20.dp),
+        shape = RoundedCornerShape(28.dp),
         color = Color.Transparent,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.45f))
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.20f))
     ) {
         Box(
             Modifier.background(
                 Brush.linearGradient(
                     listOf(
-                        Color(0xFF0A1826),
-                        Color(0xFF080B14),
-                        Color(0xFF150C28)
+                        Color(0xFF151E2D),
+                        Color(0xFF0B111A),
+                        Color(0xFF121120)
                     )
                 )
             )
@@ -410,10 +409,14 @@ private fun HeroCard(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(3.dp)
+                    .height(210.dp)
                     .background(
-                        Brush.horizontalGradient(
-                            listOf(accent, TokPalette.Violet, TokPalette.Green)
+                        Brush.linearGradient(
+                            listOf(
+                                accent.copy(alpha = 0.16f),
+                                Color.Transparent,
+                                Color.Transparent
+                            )
                         )
                     )
             )
@@ -431,17 +434,18 @@ private fun HeroCard(
                 ) {
                     Column {
                         Text(
-                            "TARGET // ${date.format(Prefs.dateFormatter).uppercase()}",
-                            style = MaterialTheme.typography.labelSmall,
-                            letterSpacing = 1.6.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = accent
-                        )
-                        Text(
                             "NEXT TOKEN WINDOW",
                             style = MaterialTheme.typography.labelSmall,
-                            letterSpacing = 1.4.sp,
+                            letterSpacing = 1.2.sp,
+                            fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            date.format(Prefs.dateFormatter).uppercase(),
+                            style = MaterialTheme.typography.labelSmall,
+                            letterSpacing = 1.2.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = accent
                         )
                     }
                     StatusPill(label = pill, color = accent)
@@ -451,18 +455,17 @@ private fun HeroCard(
                     Text(
                         headline,
                         style = MaterialTheme.typography.displaySmall.copy(
-                            fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 44.sp,
-                            letterSpacing = 1.sp
+                            fontSize = 46.sp,
+                            letterSpacing = (-1).sp
                         ),
                         color = textColor
                     )
                     Text(
                         headlineLabel.uppercase(),
                         style = MaterialTheme.typography.labelMedium,
-                        letterSpacing = 2.4.sp,
-                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.2.sp,
+                        fontWeight = FontWeight.SemiBold,
                         color = accent
                     )
                     Spacer(Modifier.height(4.dp))
@@ -556,11 +559,6 @@ private fun HeroCard(
                     }
                 }
             }
-
-            HudCorners(
-                color = accent.copy(alpha = 0.55f),
-                modifier = Modifier.matchParentSize()
-            )
         }
     }
 }
@@ -569,24 +567,28 @@ private fun HeroCard(
 private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = CutCornerShape(20.dp),
+        shape = RoundedCornerShape(28.dp),
         color = Color.Transparent,
-        border = BorderStroke(1.dp, TokPalette.Cyan.copy(alpha = 0.4f))
+        border = BorderStroke(1.dp, TokPalette.Indigo.copy(alpha = 0.22f))
     ) {
         Box(
             Modifier.background(
                 Brush.linearGradient(
-                    listOf(Color(0xFF08131E), Color(0xFF080B14), Color(0xFF100A22))
+                    listOf(Color(0xFF141C2B), Color(0xFF0B111A), Color(0xFF121120))
                 )
             )
         ) {
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(3.dp)
+                    .height(190.dp)
                     .background(
-                        Brush.horizontalGradient(
-                            listOf(TokPalette.Cyan, TokPalette.Violet)
+                        Brush.linearGradient(
+                            listOf(
+                                TokPalette.Indigo.copy(alpha = 0.16f),
+                                Color.Transparent,
+                                Color.Transparent
+                            )
                         )
                     )
             )
@@ -597,10 +599,10 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier
-                            .size(46.dp)
+                            .size(48.dp)
                             .background(
-                                TokPalette.Cyan.copy(alpha = 0.12f),
-                                CutCornerShape(11.dp)
+                                TokPalette.Indigo.copy(alpha = 0.12f),
+                                RoundedCornerShape(16.dp)
                             ),
                         contentAlignment = Alignment.Center
                     ) {
@@ -613,17 +615,15 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                     Spacer(Modifier.width(12.dp))
                     Column {
                         Text(
-                            "SYSTEM IDLE",
+                            "WAITING FOR TOKEN",
                             style = MaterialTheme.typography.labelSmall,
-                            letterSpacing = 1.8.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TokPalette.Cyan
+                            letterSpacing = 1.2.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = TokPalette.Indigo
                         )
                         Text(
-                            "AWAITING TOKEN SIGNAL",
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontFamily = FontFamily.Monospace
-                            ),
+                            "No token saved yet",
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -637,8 +637,6 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                NeonProgressBar(progress = 0.02f, height = 5.dp)
-
                 GradientButton("Scan inbox", onClick = onScan)
                 OutlinedButton(
                     onClick = onSetDate,
@@ -647,10 +645,6 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                     Text("Set date manually")
                 }
             }
-            HudCorners(
-                color = TokPalette.Cyan.copy(alpha = 0.5f),
-                modifier = Modifier.matchParentSize()
-            )
         }
     }
 }
@@ -665,7 +659,7 @@ private fun SetupCard(missing: List<String>, onOpenSettings: () -> Unit) {
             Box(
                 Modifier
                     .size(38.dp)
-                    .background(TokPalette.Amber.copy(alpha = 0.14f), CutCornerShape(10.dp)),
+                    .background(TokPalette.Amber.copy(alpha = 0.14f), RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -720,7 +714,7 @@ private fun HomeUpdateCard(
                 Box(
                     Modifier
                         .size(40.dp)
-                        .background(TokPalette.Green.copy(alpha = 0.14f), CutCornerShape(10.dp)),
+                        .background(TokPalette.Green.copy(alpha = 0.14f), RoundedCornerShape(14.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -748,7 +742,7 @@ private fun HomeUpdateCard(
                     )
                 }
                 Surface(
-                    shape = CutCornerShape(7.dp),
+                    shape = RoundedCornerShape(50),
                     color = TokPalette.Green.copy(alpha = 0.18f),
                     border = BorderStroke(1.dp, TokPalette.Green.copy(alpha = 0.5f))
                 ) {
@@ -873,7 +867,7 @@ private fun UpdateStatusCard(onOpenUpdates: () -> Unit) {
             Box(
                 Modifier
                     .size(38.dp)
-                    .background(accent.copy(alpha = 0.14f), CutCornerShape(10.dp)),
+                    .background(accent.copy(alpha = 0.14f), RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(

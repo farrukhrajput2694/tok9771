@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
@@ -46,7 +46,7 @@ fun UpdateBanner(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp)
             .clickable(onClick = onOpen),
-        shape = CutCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         color = TokPalette.Green.copy(alpha = 0.08f),
         border = BorderStroke(1.dp, TokPalette.Green.copy(alpha = 0.42f))
     ) {
@@ -84,7 +84,7 @@ fun UpdateBanner(
             Spacer(Modifier.width(8.dp))
             val downloading = UpdateInstaller.downloading
             Surface(
-                shape = CutCornerShape(8.dp),
+                shape = RoundedCornerShape(12.dp),
                 color = TokPalette.Green.copy(alpha = 0.18f),
                 border = BorderStroke(1.dp, TokPalette.Green.copy(alpha = 0.55f))
             ) {

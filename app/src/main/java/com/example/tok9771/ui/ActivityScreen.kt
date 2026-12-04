@@ -76,10 +76,10 @@ fun ActivityScreen(
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    "LOG // TELEMETRY",
+                    "ACTIVITY LOG",
                     style = MaterialTheme.typography.labelSmall,
-                    letterSpacing = 1.8.sp,
-                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.2.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
@@ -146,10 +146,10 @@ fun ActivityScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            "LOG STREAM",
+                            "Recent events",
                             style = MaterialTheme.typography.labelSmall,
-                            letterSpacing = 1.6.sp,
-                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.6.sp,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f)
                         )

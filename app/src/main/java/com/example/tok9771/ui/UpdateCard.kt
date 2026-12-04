@@ -1,4 +1,4 @@
-﻿package com.example.tok9771.ui
+package com.example.tok9771.ui
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
@@ -206,7 +206,7 @@ fun UpdateCard(
                     Box(
                         Modifier
                             .size(42.dp)
-                            .background(accent.copy(alpha = 0.13f), CutCornerShape(11.dp)),
+                            .background(accent.copy(alpha = 0.13f), RoundedCornerShape(14.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -220,9 +220,9 @@ fun UpdateCard(
                     Column {
                         SectionHeader("Update center")
                         Text(
-                            "OTA // SIDELOAD CHANNEL",
+                            "Sideload release channel",
                             style = MaterialTheme.typography.labelSmall,
-                            letterSpacing = 1.4.sp,
+                            letterSpacing = 0.4.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -304,7 +304,7 @@ fun UpdateCard(
                 info != null -> {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = CutCornerShape(12.dp),
+                        shape = RoundedCornerShape(16.dp),
                         color = TokPalette.Green.copy(alpha = 0.07f),
                         border = BorderStroke(1.dp, TokPalette.Green.copy(alpha = 0.32f))
                     ) {
@@ -584,7 +584,7 @@ private fun BuildTile(
 ) {
     Surface(
         modifier = modifier,
-        shape = CutCornerShape(10.dp),
+        shape = RoundedCornerShape(14.dp),
         color = accent.copy(alpha = 0.06f),
         border = BorderStroke(1.dp, accent.copy(alpha = 0.2f))
     ) {
@@ -626,7 +626,7 @@ private fun BuildTile(
 private fun TerminalLine(text: String, color: Color) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = CutCornerShape(8.dp),
+        shape = RoundedCornerShape(12.dp),
         color = Color(0xFF04080D),
         border = BorderStroke(1.dp, color.copy(alpha = 0.3f))
     ) {
@@ -723,9 +723,9 @@ private fun UpdateUrlDialog(
                 Text(
                     "The file should look like:\n" +
                         "{\n" +
-                        "  \"versionCode\": 12,\n" +
-                        "  \"versionName\": \"1.11\",\n" +
-                        "  \"apkUrl\": \"tok9771-1.11.apk\",\n" +
+                        "  \"versionCode\": 13,\n" +
+                        "  \"versionName\": \"1.12\",\n" +
+                        "  \"apkUrl\": \"tok9771-1.12.apk\",\n" +
                         "  \"notes\": \"What changed\"\n" +
                         "}",
                     style = MaterialTheme.typography.bodySmall.copy(
