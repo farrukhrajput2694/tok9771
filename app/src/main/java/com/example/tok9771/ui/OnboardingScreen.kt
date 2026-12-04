@@ -85,9 +85,9 @@ fun OnboardingScreen(
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        Color(0xFF0B111B),
-                        TokPalette.Void,
-                        Color(0xFF0C0A16)
+                        Color(0xFFF1F9FF),
+                        Color(0xFFD8E9F6),
+                        Color(0xFFB3CDE1)
                     )
                 )
             )
@@ -101,7 +101,7 @@ fun OnboardingScreen(
                 Box(
                     Modifier
                         .size(54.dp)
-                        .background(haloBrush(TokPalette.Indigo), CircleShape)
+                        .background(haloBrush(TokPalette.Cyan), CircleShape)
                 )
                 Box(
                     Modifier
@@ -114,7 +114,11 @@ fun OnboardingScreen(
                         Modifier
                             .fillMaxSize()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFF0B1119)),
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(Color(0xFF122B3D), Color(0xFF071722))
+                                )
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
                         Image(
@@ -184,8 +188,8 @@ fun OnboardingScreen(
             Spacer(Modifier.height(20.dp))
             Surface(
                 shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
-                border = BorderStroke(1.dp, Color(0x14FFFFFF))
+                color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f),
+                border = BorderStroke(1.dp, TokPalette.GlassEdge)
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     PermissionLine("Receive & read SMS")

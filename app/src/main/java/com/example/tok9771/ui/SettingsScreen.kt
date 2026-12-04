@@ -41,6 +41,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -106,20 +107,24 @@ fun SettingsScreen(
                 Box(
                     Modifier
                         .size(56.dp)
-                        .background(haloBrush(TokPalette.Violet), CircleShape)
+                        .background(haloBrush(TokPalette.Cyan), CircleShape)
                 )
                 Box(
                     Modifier
                         .size(42.dp)
-                        .clip(RoundedCornerShape(13.dp))
-                        .background(neonBrush())
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(brandBrush())
                         .padding(1.dp)
                 ) {
                     Box(
                         Modifier
                             .fillMaxSize()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFF060D16)),
+                            .clip(RoundedCornerShape(15.dp))
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(Color(0xFF122B3D), Color(0xFF071722))
+                                )
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
                         Image(

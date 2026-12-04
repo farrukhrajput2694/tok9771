@@ -45,6 +45,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -62,8 +63,8 @@ import com.example.tok9771.R
 import java.time.Duration
 import java.time.LocalDate
 
-private val cardShape = RoundedCornerShape(24.dp)
-private val buttonShape = RoundedCornerShape(16.dp)
+private val cardShape = RoundedCornerShape(26.dp)
+private val buttonShape = RoundedCornerShape(18.dp)
 
 @Composable
 fun SectionHeader(text: String, modifier: Modifier = Modifier) {
@@ -150,8 +151,9 @@ fun StatusPill(
 }
 
 /**
- * Full-screen night canvas with three very slowly drifting aurora halos.
- * Soft and low-contrast so text always stays comfortable to read.
+ * Bright, hazy canvas inspired by morning mist: a soft blue sky, cyan light
+ * bleeding in from the top right, and a cooler deep-blue base behind the nav.
+ * Very low contrast so the glass cards and navy text stay crisp.
  */
 @Composable
 fun FuturisticBackground(content: @Composable () -> Unit) {
@@ -160,7 +162,7 @@ fun FuturisticBackground(content: @Composable () -> Unit) {
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(22_000, easing = LinearEasing),
+            animation = tween(26_000, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "backdrop-drift"
@@ -170,38 +172,56 @@ fun FuturisticBackground(content: @Composable () -> Unit) {
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    listOf(
-                        Color(0xFF080B12),
-                        TokPalette.Void,
-                        Color(0xFF0A0812)
-                    )
+                    0f to Color(0xFFF1F9FF),
+                    0.32f to Color(0xFFD8E9F6),
+                    0.62f to Color(0xFFB3CDE1),
+                    0.86f to Color(0xFF89A9C2),
+                    1f to Color(0xFF6F8FAA)
                 )
             )
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            val indigoCenter = Offset(
-                size.width * (0.18f + 0.14f * drift),
-                size.height * (0.02f + 0.06f * drift)
+            // Milk-white glow in the upper left keeps the header airy.
+            val whiteCenter = Offset(
+                size.width * (0.12f + 0.04f * drift),
+                size.height * 0.02f
             )
-            val indigoRadius = size.width * (0.95f + 0.15f * drift)
+            val whiteRadius = size.width * (0.95f + 0.10f * drift)
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0x308B9DFF), Color(0x0A8B9DFF), Color.Transparent),
-                    center = indigoCenter,
-                    radius = indigoRadius
+                    colors = listOf(Color(0xB3FFFFFF), Color(0x33FFFFFF), Color.Transparent),
+                    center = whiteCenter,
+                    radius = whiteRadius
                 ),
-                radius = indigoRadius,
-                center = indigoCenter
+                radius = whiteRadius,
+                center = whiteCenter
             )
 
-            val tealCenter = Offset(
-                size.width * (0.92f - 0.10f * drift),
-                size.height * (0.62f + 0.10f * drift)
+            // Cyan sunlight behind the status pill.
+            val cyanCenter = Offset(
+                size.width * (0.95f - 0.07f * drift),
+                size.height * (0.16f + 0.04f * drift)
             )
-            val tealRadius = size.width * 0.78f
+            val cyanRadius = size.width * 0.82f
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0x245EEAD4), Color(0x085EEAD4), Color.Transparent),
+                    colors = listOf(Color(0x6645D8EE), Color(0x1A45D8EE), Color.Transparent),
+                    center = cyanCenter,
+                    radius = cyanRadius
+                ),
+                radius = cyanRadius,
+                center = cyanCenter
+            )
+
+            // Teal haze drifting through the middle of the page.
+            val tealCenter = Offset(
+                size.width * (0.18f + 0.12f * drift),
+                size.height * (0.52f + 0.08f * drift)
+            )
+            val tealRadius = size.width * 0.90f
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0x3D0FA7A0), Color(0x120FA7A0), Color.Transparent),
                     center = tealCenter,
                     radius = tealRadius
                 ),
@@ -209,32 +229,50 @@ fun FuturisticBackground(content: @Composable () -> Unit) {
                 center = tealCenter
             )
 
-            val violetCenter = Offset(
-                size.width * (0.12f + 0.18f * drift),
-                size.height * 0.98f
+            // Deep blue anchor at the bottom so the light nav bar floats.
+            val blueCenter = Offset(
+                size.width * 0.92f,
+                size.height * 1.02f
             )
-            val violetRadius = size.width * 0.66f
+            val blueRadius = size.width * 0.72f
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0x1CA78BFA), Color.Transparent),
-                    center = violetCenter,
-                    radius = violetRadius
+                    colors = listOf(Color(0x552F6FA8), Color(0x1A2F6FA8), Color.Transparent),
+                    center = blueCenter,
+                    radius = blueRadius
                 ),
-                radius = violetRadius,
-                center = violetCenter
+                radius = blueRadius,
+                center = blueCenter
             )
         }
 
-        // Gentle vignette keeps text readable over the glow.
+        // Soft diagonal sheen across the top, like light through a window.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(
+                            Color(0x33FFFFFF),
+                            Color(0x0DFFFFFF),
+                            Color.Transparent
+                        ),
+                        start = Offset(0f, 0f),
+                        end = Offset(1200f, 900f)
+                    )
+                )
+        )
+
+        // Faint cool vignette so the white cards never wash into the sky.
         Box(
             Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        0f to Color(0x33000000),
-                        0.30f to Color.Transparent,
-                        0.82f to Color.Transparent,
-                        1f to Color(0x66000000)
+                        0f to Color(0x1AFFFFFF),
+                        0.55f to Color.Transparent,
+                        0.88f to Color(0x14102738),
+                        1f to Color(0x33102738)
                     )
                 )
         )
@@ -278,7 +316,7 @@ fun NeonProgressBar(
             .fillMaxWidth()
             .height(height)
             .clip(RoundedCornerShape(50))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f))
     ) {
         Box(
             Modifier
@@ -301,11 +339,12 @@ fun ProgressRing(
         targetValue = progress.coerceIn(0f, 1f),
         label = "ring-progress"
     )
+    val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
     Box(modifier, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
-            val stroke = 5.dp.toPx()
+            val stroke = 6.dp.toPx()
             drawArc(
-                color = Color(0xFF1B2532),
+                color = track,
                 startAngle = -90f,
                 sweepAngle = 360f,
                 useCenter = false,
@@ -326,16 +365,16 @@ fun ProgressRing(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 "${(animated * 100).toInt()}%",
-                style = MaterialTheme.typography.titleSmall.copy(
-                    fontFamily = FontFamily.Monospace
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontFamily = FontFamily.SansSerif
                 ),
                 fontWeight = FontWeight.Bold,
-                color = color
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 "USED",
                 style = MaterialTheme.typography.labelSmall,
-                letterSpacing = 0.6.sp,
+                letterSpacing = 0.8.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -361,7 +400,7 @@ private fun BrandWordmark(
             style = style.copy(
                 fontWeight = FontWeight.Bold,
                 letterSpacing = letterSpacing,
-                color = TokPalette.Violet.copy(alpha = 0.8f)
+                color = TokPalette.Cyan.copy(alpha = 0.9f)
             )
         )
         Text(
@@ -379,7 +418,7 @@ private fun BrandWordmark(
 fun BrandBar(
     armed: Boolean,
     modifier: Modifier = Modifier,
-    version: String = "1.12"
+    version: String = "1.13"
 ) {
     Column(
         modifier
@@ -395,42 +434,50 @@ fun BrandBar(
             Box(contentAlignment = Alignment.Center) {
                 Box(
                     Modifier
-                        .size(56.dp)
-                        .background(haloBrush(TokPalette.Indigo), CircleShape)
+                        .size(58.dp)
+                        .background(haloBrush(TokPalette.Cyan), CircleShape)
                 )
                 Box(
                     Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                        .size(46.dp)
+                        .clip(RoundedCornerShape(16.dp))
                         .background(brandBrush())
                         .padding(1.dp)
                 ) {
                     Box(
                         Modifier
                             .fillMaxSize()
-                            .clip(RoundedCornerShape(13.dp))
-                            .background(Color(0xFF0B1119)),
+                            .clip(RoundedCornerShape(15.dp))
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(Color(0xFF122B3D), Color(0xFF071722))
+                                )
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
                         Image(
                             painter = painterResource(R.drawable.ic_logo_mark),
                             contentDescription = "TOK 9771 logo",
-                            modifier = Modifier.size(35.dp)
+                            modifier = Modifier.size(36.dp)
                         )
                     }
                 }
             }
             Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
+            Column(
+                Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(1.dp)
+            ) {
+                Text(
+                    "FUEL RELIEF AUTOPILOT",
+                    style = MaterialTheme.typography.labelSmall,
+                    letterSpacing = 1.4.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = TokPalette.Cyan
+                )
                 BrandWordmark(
                     style = MaterialTheme.typography.titleLarge,
                     letterSpacing = 0.2.sp
-                )
-                Text(
-                    "Fuel relief autopilot",
-                    style = MaterialTheme.typography.labelSmall,
-                    letterSpacing = 0.3.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
@@ -440,7 +487,7 @@ fun BrandBar(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "v$version",
+                    "SYS v$version",
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontFamily = FontFamily.Monospace
                     ),
@@ -457,7 +504,7 @@ fun BrandBar(
                     Brush.horizontalGradient(
                         listOf(
                             Color.Transparent,
-                            Color(0x33FFFFFF),
+                            Color(0x8CFFFFFF),
                             Color.Transparent
                         )
                     )
@@ -475,9 +522,9 @@ fun InfoChip(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(50),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+        color = Color(0xB8FFFFFF),
         contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(1.dp, Color(0x14FFFFFF))
+        border = BorderStroke(1.dp, Color(0xCCFFFFFF))
     ) {
         Row(
             Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
@@ -604,7 +651,13 @@ fun GradientButton(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(54.dp)
+            .shadow(
+                elevation = 16.dp,
+                shape = buttonShape,
+                ambientColor = Color(0x401B6F94),
+                spotColor = Color(0x55207FA6)
+            )
             .clip(buttonShape)
             .background(energyBrush())
             .clickable(onClick = onClick),
@@ -615,21 +668,63 @@ fun GradientButton(
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        listOf(Color(0x26FFFFFF), Color.Transparent)
+                        listOf(Color(0x33FFFFFF), Color(0x0DFFFFFF), Color.Transparent)
                     )
                 )
         )
         Text(
             text,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
             fontWeight = FontWeight.Bold,
-            letterSpacing = 0.2.sp,
-            color = MaterialTheme.colorScheme.onPrimary
+            letterSpacing = 0.3.sp,
+            color = Color.White
         )
     }
 }
 
-/** Consistent glass panel used by every screen. */
+/** Secondary action: a frosted white pill that sits quietly on the glass cards. */
+@Composable
+fun GlassButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null
+) {
+    Surface(
+        modifier = modifier.height(46.dp),
+        shape = RoundedCornerShape(15.dp),
+        color = Color(0x99FFFFFF),
+        border = BorderStroke(1.dp, Color(0xCCFFFFFF))
+    ) {
+        Row(
+            Modifier
+                .fillMaxSize()
+                .clickable(onClick = onClick)
+                .padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (icon != null) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = TokPalette.InkSoft
+                )
+                Spacer(Modifier.width(6.dp))
+            }
+            Text(
+                text,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = TokPalette.Ink,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+/** Consistent frosted glass panel used by every screen. */
 @Composable
 fun HudCard(
     modifier: Modifier = Modifier,
@@ -637,27 +732,31 @@ fun HudCard(
     content: @Composable () -> Unit
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(
+                elevation = 14.dp,
+                shape = cardShape,
+                ambientColor = Color(0x2413384F),
+                spotColor = Color(0x2E13384F)
+            ),
         shape = cardShape,
         color = Color.Transparent,
-        border = BorderStroke(1.dp, Color(0x14FFFFFF))
+        border = BorderStroke(1.dp, TokPalette.GlassEdge)
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color(0xFF121A26), Color(0xFF0B111A))
-                    )
-                )
+                .background(glassBrush())
         ) {
             // Faint accent wash gives each card a sense of depth without noise.
             Box(
                 Modifier
                     .matchParentSize()
                     .background(
-                        Brush.linearGradient(
-                            listOf(accent.copy(alpha = 0.07f), Color.Transparent, Color.Transparent)
+                        Brush.verticalGradient(
+                            0f to accent.copy(alpha = 0.12f),
+                            0.55f to Color.Transparent
                         )
                     )
             )
@@ -679,8 +778,8 @@ fun NeonIconButton(
     Surface(
         modifier = modifier.size(40.dp),
         shape = RoundedCornerShape(14.dp),
-        color = tint.copy(alpha = 0.10f),
-        border = BorderStroke(1.dp, tint.copy(alpha = 0.28f))
+        color = Color(0xB8FFFFFF),
+        border = BorderStroke(1.dp, tint.copy(alpha = 0.26f))
     ) {
         Box(
             Modifier
@@ -718,20 +817,20 @@ fun NeonBottomBar(
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(26.dp),
-            color = TokPalette.Panel.copy(alpha = 0.97f),
-            border = BorderStroke(1.dp, Color(0x14FFFFFF)),
-            shadowElevation = 16.dp
+            shape = RoundedCornerShape(28.dp),
+            color = Color(0xE6F7FCFF),
+            border = BorderStroke(1.dp, Color(0xCCFFFFFF)),
+            shadowElevation = 18.dp
         ) {
             Row(
                 Modifier.padding(6.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 tabs.forEachIndexed { index, tab ->
                     val active = index == selected
                     val background by animateColorAsState(
                         targetValue = if (active) {
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                         } else {
                             Color.Transparent
                         },
@@ -741,25 +840,24 @@ fun NeonBottomBar(
                         targetValue = if (active) {
                             MaterialTheme.colorScheme.primary
                         } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
+                            TokPalette.InkSoft
                         },
                         label = "nav-foreground"
                     )
-                    Row(
+                    Column(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(20.dp))
+                            .clip(RoundedCornerShape(22.dp))
                             .background(background)
                             .clickable { onSelect(index) }
-                            .padding(vertical = 11.dp),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
+                            .padding(vertical = 9.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 tab.icon,
                                 contentDescription = null,
-                                modifier = Modifier.size(19.dp),
+                                modifier = Modifier.size(20.dp),
                                 tint = foreground
                             )
                             if (index in badgeTabs) {
@@ -771,16 +869,15 @@ fun NeonBottomBar(
                                 )
                             }
                         }
-                        if (active) {
-                            Spacer(Modifier.width(7.dp))
-                            Text(
-                                tab.label,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                letterSpacing = 0.2.sp,
-                                color = foreground
-                            )
-                        }
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            tab.label,
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                            letterSpacing = 0.2.sp,
+                            color = foreground,
+                            maxLines = 1
+                        )
                     }
                 }
             }

@@ -1,6 +1,6 @@
 {
-  "versionCode": 13,
-  "versionName": "1.12",
-  "apkUrl": "tok9771-1.12.apk",
-  "notes": "A calmer, more premium look: soft aurora background, rounded glass cards, refined typography and a modern bottom bar, while every SMS 9771 automation stays exactly the same. The one-tap update flow from 1.11 is included."
+  "versionCode": 14,
+  "versionName": "1.13",
+  "apkUrl": "tok9771-1.13.apk",
+  "notes": "Mist UI refresh: bright hazy blue backdrop, frosted glass cards, refined typography and a modern bottom navigation, with a refreshed onboarding and splash screen. The SMS 9771 token automation is unchanged. Includes the one-tap update flow from 1.11."
 }

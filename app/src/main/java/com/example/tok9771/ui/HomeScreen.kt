@@ -391,29 +391,22 @@ private fun HeroCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(30.dp),
         color = Color.Transparent,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.20f))
+        border = BorderStroke(1.dp, TokPalette.GlassEdge),
+        shadowElevation = 18.dp
     ) {
         Box(
-            Modifier.background(
-                Brush.linearGradient(
-                    listOf(
-                        Color(0xFF151E2D),
-                        Color(0xFF0B111A),
-                        Color(0xFF121120)
-                    )
-                )
-            )
+            Modifier.background(glassBrush())
         ) {
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(210.dp)
+                    .height(230.dp)
                     .background(
                         Brush.linearGradient(
                             listOf(
-                                accent.copy(alpha = 0.16f),
+                                accent.copy(alpha = 0.18f),
                                 Color.Transparent,
                                 Color.Transparent
                             )
@@ -533,30 +526,18 @@ private fun HeroCard(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedButton(
+                    GlassButton(
+                        text = "Scan inbox",
                         onClick = onScan,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(
-                            Icons.Filled.Refresh,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text("Scan inbox")
-                    }
-                    OutlinedButton(
+                        modifier = Modifier.weight(1f),
+                        icon = Icons.Filled.Refresh
+                    )
+                    GlassButton(
+                        text = "Change date",
                         onClick = onChangeDate,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(
-                            Icons.Filled.DateRange,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text("Change date")
-                    }
+                        modifier = Modifier.weight(1f),
+                        icon = Icons.Filled.DateRange
+                    )
                 }
             }
         }
@@ -567,25 +548,22 @@ private fun HeroCard(
 private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(30.dp),
         color = Color.Transparent,
-        border = BorderStroke(1.dp, TokPalette.Indigo.copy(alpha = 0.22f))
+        border = BorderStroke(1.dp, TokPalette.GlassEdge),
+        shadowElevation = 18.dp
     ) {
         Box(
-            Modifier.background(
-                Brush.linearGradient(
-                    listOf(Color(0xFF141C2B), Color(0xFF0B111A), Color(0xFF121120))
-                )
-            )
+            Modifier.background(glassBrush())
         ) {
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(190.dp)
+                    .height(210.dp)
                     .background(
                         Brush.linearGradient(
                             listOf(
-                                TokPalette.Indigo.copy(alpha = 0.16f),
+                                TokPalette.Cyan.copy(alpha = 0.18f),
                                 Color.Transparent,
                                 Color.Transparent
                             )
@@ -599,10 +577,15 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier
-                            .size(48.dp)
+                            .size(50.dp)
                             .background(
-                                TokPalette.Indigo.copy(alpha = 0.12f),
-                                RoundedCornerShape(16.dp)
+                                Brush.linearGradient(
+                                    listOf(
+                                        TokPalette.Cyan.copy(alpha = 0.20f),
+                                        TokPalette.Teal.copy(alpha = 0.12f)
+                                    )
+                                ),
+                                RoundedCornerShape(17.dp)
                             ),
                         contentAlignment = Alignment.Center
                     ) {
@@ -619,7 +602,7 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                             style = MaterialTheme.typography.labelSmall,
                             letterSpacing = 1.2.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = TokPalette.Indigo
+                            color = TokPalette.Cyan
                         )
                         Text(
                             "No token saved yet",
@@ -638,12 +621,11 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                 )
 
                 GradientButton("Scan inbox", onClick = onScan)
-                OutlinedButton(
+                GlassButton(
+                    text = "Set date manually",
                     onClick = onSetDate,
                     modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Set date manually")
-                }
+                )
             }
         }
     }
