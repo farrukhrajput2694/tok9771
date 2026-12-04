@@ -217,8 +217,8 @@ fun HomeScreen(
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = 6.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         if (date == null) {
             EmptyHeroCard(
@@ -423,45 +423,57 @@ private fun HeroCard(
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.Top
                 ) {
-                    Column {
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text(
-                            "NEXT TOKEN WINDOW",
+                            "NEXT TOKEN",
                             style = MaterialTheme.typography.labelSmall,
-                            letterSpacing = 1.2.sp,
-                            fontWeight = FontWeight.Medium,
+                            letterSpacing = 1.8.sp,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            date.format(Prefs.dateFormatter).uppercase(),
+                            "WINDOW",
                             style = MaterialTheme.typography.labelSmall,
-                            letterSpacing = 1.2.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = accent
+                            letterSpacing = 1.8.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                    Text(
+                        date.format(Prefs.dateFormatter).uppercase(),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 8.dp)
+                            .padding(top = 2.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        letterSpacing = 0.6.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                     StatusPill(label = pill, color = accent)
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        headlineLabel.uppercase(),
+                        style = MaterialTheme.typography.labelMedium,
+                        letterSpacing = 1.6.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = accent
+                    )
                     Text(
                         headline,
                         style = MaterialTheme.typography.displaySmall.copy(
                             fontWeight = FontWeight.Bold,
-                            fontSize = 46.sp,
+                            fontSize = 44.sp,
                             letterSpacing = (-1).sp
                         ),
                         color = textColor
                     )
-                    Text(
-                        headlineLabel.uppercase(),
-                        style = MaterialTheme.typography.labelMedium,
-                        letterSpacing = 1.2.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = accent
-                    )
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(2.dp))
                     Text(
                         supporting,
                         style = MaterialTheme.typography.bodySmall,
@@ -477,7 +489,7 @@ private fun HeroCard(
                         ProgressRing(
                             progress = animatedProgress,
                             color = accent,
-                            modifier = Modifier.size(66.dp)
+                            modifier = Modifier.size(74.dp)
                         )
                         Column(
                             Modifier.weight(1f),
@@ -520,7 +532,7 @@ private fun HeroCard(
                     )
                 }
 
-                GradientButton("Send TOK now", onClick = onSendNow)
+                GradientButton("SEND TOK NOW", onClick = onSendNow)
 
                 Row(
                     Modifier.fillMaxWidth(),
@@ -902,7 +914,14 @@ private fun ScheduleCard(
 ) {
     val items = buildList {
         if (expiryMinute != null) {
-            add(ScheduleItem(expiryMinute, "Token expires", "From the SMS", Icons.Filled.Info))
+            add(
+                ScheduleItem(
+                    expiryMinute,
+                    "Token Reminder",
+                    "From the SMS",
+                    Icons.Filled.Info
+                )
+            )
         }
         reminders.forEach { minute ->
             add(ScheduleItem(minute, "Reminder", "Notification with Send TOK now", Icons.Filled.Notifications))
@@ -910,7 +929,7 @@ private fun ScheduleCard(
         add(
             ScheduleItem(
                 sendMinute,
-                if (sent) "TOK sent" else "Send TOK",
+                if (sent) "Token sent" else "Send Token",
                 if (followSmsTime && expiryMinute != null) {
                     "3 minutes after expiry"
                 } else {
@@ -922,51 +941,101 @@ private fun ScheduleCard(
     }.sortedBy { it.minute }
 
     HudCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(16.dp)) {
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                SectionHeader("Plan for ${date.format(shortDateFormatter)}")
-                if (followSmsTime && expiryMinute != null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "follows SMS",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary
+                        "//",
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            fontFamily = FontFamily.Monospace
+                        ),
+                        fontWeight = FontWeight.Bold,
+                        color = TokPalette.Teal
+                    )
+                    Spacer(Modifier.width(7.dp))
+                    Text(
+                        "PLAN FOR ${date.format(shortDateFormatter).uppercase()}",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
-            }
-            items.forEach { item ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                if (followSmsTime && expiryMinute != null) {
                     Surface(
-                        shape = CircleShape,
-                        color = if (item.accent) {
-                            MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.secondaryContainer
-                        }
+                        shape = RoundedCornerShape(50),
+                        color = TokPalette.Cyan.copy(alpha = 0.10f),
+                        border = BorderStroke(1.dp, TokPalette.Cyan.copy(alpha = 0.28f))
                     ) {
-                        Icon(
-                            item.icon,
-                            contentDescription = null,
-                            modifier = Modifier.padding(7.dp).size(16.dp),
-                            tint = if (item.accent) {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onSecondaryContainer
-                            }
+                        Text(
+                            "follows SMS",
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TokPalette.Cyan
                         )
                     }
-                    Spacer(Modifier.width(12.dp))
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            items.forEachIndexed { index, item ->
+                val last = index == items.lastIndex
+                Row(verticalAlignment = Alignment.Top) {
                     Text(
                         Scheduler.formatMinute(item.minute),
-                        style = MaterialTheme.typography.titleSmall.copy(fontFamily = FontFamily.Monospace),
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            fontFamily = FontFamily.Monospace
+                        ),
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.width(54.dp)
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                        modifier = Modifier.width(48.dp)
                     )
-                    Column(Modifier.weight(1f)) {
-                        Text(item.title, style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.width(10.dp))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(
+                            Modifier
+                                .padding(top = 5.dp)
+                                .size(9.dp)
+                                .background(
+                                    if (item.accent) {
+                                        Brush.verticalGradient(
+                                            listOf(Color(0xFF5FD9E8), TokPalette.Teal)
+                                        )
+                                    } else {
+                                        Brush.verticalGradient(
+                                            listOf(Color(0xFF8FD9E2), Color(0xFF7CB8CC))
+                                        )
+                                    },
+                                    CircleShape
+                                )
+                        )
+                        if (!last) {
+                            Box(
+                                Modifier
+                                    .padding(top = 3.dp)
+                                    .width(1.5.dp)
+                                    .height(30.dp)
+                                    .background(
+                                        Color(0xFF9DB6C8).copy(alpha = 0.55f),
+                                        RoundedCornerShape(50)
+                                    )
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .padding(bottom = if (last) 0.dp else 14.dp)
+                    ) {
+                        Text(
+                            item.title,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
                         Text(
                             item.subtitle,
                             style = MaterialTheme.typography.bodySmall,

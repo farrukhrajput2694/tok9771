@@ -85,9 +85,11 @@ fun OnboardingScreen(
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        Color(0xFFF1F9FF),
-                        Color(0xFFD8E9F6),
-                        Color(0xFFB3CDE1)
+                        Color(0xFF6E93B0),
+                        Color(0xFF9DBBD2),
+                        Color(0xFFDCEBF6),
+                        Color(0xFFA9C3D7),
+                        Color(0xFF6B8AA3)
                     )
                 )
             )

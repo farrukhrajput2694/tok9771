@@ -172,24 +172,42 @@ fun FuturisticBackground(content: @Composable () -> Unit) {
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    0f to Color(0xFFF1F9FF),
-                    0.32f to Color(0xFFD8E9F6),
-                    0.62f to Color(0xFFB3CDE1),
-                    0.86f to Color(0xFF89A9C2),
-                    1f to Color(0xFF6F8FAA)
+                    0f to Color(0xFF6E93B0),
+                    0.10f to Color(0xFF86A7C0),
+                    0.30f to Color(0xFFBDD6E7),
+                    0.50f to Color(0xFFDCEBF6),
+                    0.64f to Color(0xFFCFE2EF),
+                    0.82f to Color(0xFF9CB8CD),
+                    1f to Color(0xFF6B8AA3)
                 )
             )
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            // Milk-white glow in the upper left keeps the header airy.
-            val whiteCenter = Offset(
-                size.width * (0.12f + 0.04f * drift),
-                size.height * 0.02f
+            // Luminous mist filling the middle of the canvas.
+            val mistCenter = Offset(
+                size.width * (0.40f + 0.05f * drift),
+                size.height * 0.50f
             )
-            val whiteRadius = size.width * (0.95f + 0.10f * drift)
+            val mistRadius = size.width * 1.05f
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0xB3FFFFFF), Color(0x33FFFFFF), Color.Transparent),
+                    colors = listOf(Color(0xCCF4FBFF), Color(0x66E4F2FB), Color.Transparent),
+                    center = mistCenter,
+                    radius = mistRadius
+                ),
+                radius = mistRadius,
+                center = mistCenter
+            )
+
+            // Milk-white glow in the upper left keeps the header airy.
+            val whiteCenter = Offset(
+                size.width * (0.10f + 0.04f * drift),
+                size.height * 0.04f
+            )
+            val whiteRadius = size.width * 0.92f
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0x99FFFFFF), Color(0x2EFFFFFF), Color.Transparent),
                     center = whiteCenter,
                     radius = whiteRadius
                 ),
@@ -200,12 +218,12 @@ fun FuturisticBackground(content: @Composable () -> Unit) {
             // Cyan sunlight behind the status pill.
             val cyanCenter = Offset(
                 size.width * (0.95f - 0.07f * drift),
-                size.height * (0.16f + 0.04f * drift)
+                size.height * (0.15f + 0.04f * drift)
             )
             val cyanRadius = size.width * 0.82f
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0x6645D8EE), Color(0x1A45D8EE), Color.Transparent),
+                    colors = listOf(Color(0x7045D8EE), Color(0x1F45D8EE), Color.Transparent),
                     center = cyanCenter,
                     radius = cyanRadius
                 ),
@@ -215,13 +233,13 @@ fun FuturisticBackground(content: @Composable () -> Unit) {
 
             // Teal haze drifting through the middle of the page.
             val tealCenter = Offset(
-                size.width * (0.18f + 0.12f * drift),
-                size.height * (0.52f + 0.08f * drift)
+                size.width * (0.16f + 0.12f * drift),
+                size.height * (0.55f + 0.08f * drift)
             )
-            val tealRadius = size.width * 0.90f
+            val tealRadius = size.width * 0.92f
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0x3D0FA7A0), Color(0x120FA7A0), Color.Transparent),
+                    colors = listOf(Color(0x4212B3AA), Color(0x1412B3AA), Color.Transparent),
                     center = tealCenter,
                     radius = tealRadius
                 ),
@@ -229,15 +247,31 @@ fun FuturisticBackground(content: @Composable () -> Unit) {
                 center = tealCenter
             )
 
-            // Deep blue anchor at the bottom so the light nav bar floats.
-            val blueCenter = Offset(
-                size.width * 0.92f,
-                size.height * 1.02f
+            // Warm dusk glow on the right edge, echoing the artwork's peach undertone.
+            val warmCenter = Offset(
+                size.width * 1.02f,
+                size.height * (0.50f + 0.04f * drift)
             )
-            val blueRadius = size.width * 0.72f
+            val warmRadius = size.width * 0.72f
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0x552F6FA8), Color(0x1A2F6FA8), Color.Transparent),
+                    colors = listOf(Color(0x30D89A72), Color(0x12D89A72), Color.Transparent),
+                    center = warmCenter,
+                    radius = warmRadius
+                ),
+                radius = warmRadius,
+                center = warmCenter
+            )
+
+            // Deep blue anchor at the bottom so the dark nav bar floats.
+            val blueCenter = Offset(
+                size.width * 0.88f,
+                size.height * 1.02f
+            )
+            val blueRadius = size.width * 0.78f
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0x66305C86), Color(0x1F305C86), Color.Transparent),
                     center = blueCenter,
                     radius = blueRadius
                 ),
@@ -396,10 +430,10 @@ private fun BrandWordmark(
             )
         )
         Text(
-            "//",
+            " // ",
             style = style.copy(
                 fontWeight = FontWeight.Bold,
-                letterSpacing = letterSpacing,
+                letterSpacing = 0.sp,
                 color = TokPalette.Cyan.copy(alpha = 0.9f)
             )
         )
@@ -418,7 +452,7 @@ private fun BrandWordmark(
 fun BrandBar(
     armed: Boolean,
     modifier: Modifier = Modifier,
-    version: String = "1.13"
+    version: String = "1.14"
 ) {
     Column(
         modifier
@@ -473,7 +507,7 @@ fun BrandBar(
                     style = MaterialTheme.typography.labelSmall,
                     letterSpacing = 1.4.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = TokPalette.Cyan
+                    color = TokPalette.InkSoft
                 )
                 BrandWordmark(
                     style = MaterialTheme.typography.titleLarge,
@@ -651,7 +685,7 @@ fun GradientButton(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(54.dp)
+            .height(50.dp)
             .shadow(
                 elevation = 16.dp,
                 shape = buttonShape,
@@ -693,8 +727,8 @@ fun GlassButton(
     Surface(
         modifier = modifier.height(46.dp),
         shape = RoundedCornerShape(15.dp),
-        color = Color(0x99FFFFFF),
-        border = BorderStroke(1.dp, Color(0xCCFFFFFF))
+        color = Color(0x4DFFFFFF),
+        border = BorderStroke(1.dp, Color(0x66FFFFFF))
     ) {
         Row(
             Modifier
@@ -755,8 +789,20 @@ fun HudCard(
                     .matchParentSize()
                     .background(
                         Brush.verticalGradient(
-                            0f to accent.copy(alpha = 0.12f),
+                            0f to accent.copy(alpha = 0.10f),
                             0.55f to Color.Transparent
+                        )
+                    )
+            )
+            // Top-edge sheen, like light catching a pane of glass.
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0f to Color(0x59FFFFFF),
+                            0.16f to Color(0x10FFFFFF),
+                            1f to Color.Transparent
                         )
                     )
             )
@@ -813,70 +859,109 @@ fun NeonBottomBar(
         modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
-            color = Color(0xE6F7FCFF),
-            border = BorderStroke(1.dp, Color(0xCCFFFFFF)),
-            shadowElevation = 18.dp
+            shape = RoundedCornerShape(24.dp),
+            color = Color.Transparent,
+            border = BorderStroke(1.dp, Color(0x3DFFFFFF)),
+            shadowElevation = 22.dp
         ) {
-            Row(
-                Modifier.padding(6.dp),
-                horizontalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                tabs.forEachIndexed { index, tab ->
-                    val active = index == selected
-                    val background by animateColorAsState(
-                        targetValue = if (active) {
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                        } else {
-                            Color.Transparent
-                        },
-                        label = "nav-background"
-                    )
-                    val foreground by animateColorAsState(
-                        targetValue = if (active) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            TokPalette.InkSoft
-                        },
-                        label = "nav-foreground"
-                    )
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(22.dp))
-                            .background(background)
-                            .clickable { onSelect(index) }
-                            .padding(vertical = 9.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                tab.icon,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                                tint = foreground
+            Box(Modifier.background(navGlassBrush())) {
+                // Glass sheen across the top edge of the bar.
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.verticalGradient(
+                                0f to Color(0x2EFFFFFF),
+                                0.45f to Color.Transparent,
+                                1f to Color(0x14000000)
                             )
-                            if (index in badgeTabs) {
-                                Box(
-                                    Modifier
-                                        .align(Alignment.TopEnd)
-                                        .size(6.dp)
-                                        .background(TokPalette.Green, CircleShape)
+                        )
+                )
+                Row(
+                    Modifier.padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    tabs.forEachIndexed { index, tab ->
+                        val active = index == selected
+                        val background by animateColorAsState(
+                            targetValue = if (active) {
+                                Color(0x6645C6CC)
+                            } else {
+                                Color.Transparent
+                            },
+                            label = "nav-background"
+                        )
+                        val foreground by animateColorAsState(
+                            targetValue = if (active) {
+                                Color(0xFFFFFFFF)
+                            } else {
+                                Color(0xFFE8F2F7)
+                            },
+                            label = "nav-foreground"
+                        )
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(background)
+                                .clickable { onSelect(index) }
+                                .padding(vertical = 6.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    tab.icon,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                    tint = foreground
                                 )
+                                if (index in badgeTabs) {
+                                    Box(
+                                        Modifier
+                                            .align(Alignment.TopEnd)
+                                            .size(6.dp)
+                                            .background(TokPalette.Ice, CircleShape)
+                                    )
+                                }
                             }
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                tab.label.uppercase(),
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                letterSpacing = 0.8.sp,
+                                color = foreground,
+                                maxLines = 1
+                            )
                         }
-                        Spacer(Modifier.height(3.dp))
-                        Text(
-                            tab.label,
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                            letterSpacing = 0.2.sp,
-                            color = foreground,
-                            maxLines = 1
+                    }
+                }
+                // Thin cyan highlight under the active tab.
+                Row(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    tabs.forEachIndexed { index, _ ->
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .height(2.dp)
+                                .background(
+                                    if (index == selected) {
+                                        Brush.horizontalGradient(
+                                            listOf(Color.Transparent, Color(0xFF7FEFF2), Color.Transparent)
+                                        )
+                                    } else {
+                                        Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent))
+                                    }
+                                )
                         )
                     }
                 }

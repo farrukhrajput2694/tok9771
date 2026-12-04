@@ -73,8 +73,7 @@ class MainActivity : ComponentActivity() {
                 android.graphics.Color.TRANSPARENT,
                 android.graphics.Color.TRANSPARENT
             ),
-            navigationBarStyle = SystemBarStyle.light(
-                android.graphics.Color.TRANSPARENT,
+            navigationBarStyle = SystemBarStyle.dark(
                 android.graphics.Color.TRANSPARENT
             )
         )
@@ -215,9 +214,9 @@ private fun TokApp() {
     val navTabs = remember {
         listOf(
             NavTab("Home", Icons.Filled.Home),
-            NavTab("Updates", Icons.Filled.Refresh),
+            NavTab("Sync", Icons.Filled.Refresh),
             NavTab("Settings", Icons.Filled.Settings),
-            NavTab("Activity", Icons.AutoMirrored.Filled.List)
+            NavTab("Menu", Icons.AutoMirrored.Filled.List)
         )
     }
 
