@@ -147,9 +147,9 @@ The manifest is a small JSON file and can also be hosted anywhere with HTTPS:
 
 ```json
 {
-  "versionCode": 10,
-  "versionName": "1.9",
-  "apkUrl": "tok9771-1.9.apk",
+  "versionCode": 11,
+  "versionName": "1.10",
+  "apkUrl": "tok9771-1.10.apk",
   "notes": "What changed in this version"
 }
 ```

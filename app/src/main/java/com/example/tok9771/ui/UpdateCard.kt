@@ -232,7 +232,7 @@ fun UpdateCard(
         upToDate -> "You are running the latest build"
         error != null -> "The channel could not be reached"
         url.isBlank() -> "Link a manifest to enable over-the-air updates"
-        else -> "Channel linked Â· ready to check"
+        else -> "Channel linked · ready to check"
     }
 
     HudCard(accent = accent) {
@@ -326,7 +326,7 @@ fun UpdateCard(
             when {
                 downloading -> {
                     Text(
-                        "Downloading the new buildâ€¦",
+                        "Downloading the new build…",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     NeonProgressBar(progress = pulse, height = 8.dp)
@@ -361,7 +361,7 @@ fun UpdateCard(
                                     color = TokPalette.Green
                                 )
                                 Text(
-                                    "v$currentName â†’ v${info.versionName}",
+                                    "v$currentName → v${info.versionName}",
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontFamily = FontFamily.Monospace
                                     ),
@@ -457,7 +457,7 @@ fun UpdateCard(
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            "Scanning the update channelâ€¦",
+                            "Scanning the update channel…",
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
@@ -751,9 +751,9 @@ private fun UpdateUrlDialog(
                 Text(
                     "The file should look like:\n" +
                         "{\n" +
-                        "  \"versionCode\": 10,\n" +
-                        "  \"versionName\": \"1.9\",\n" +
-                        "  \"apkUrl\": \"tok9771-1.9.apk\",\n" +
+                        "  \"versionCode\": 11,\n" +
+                        "  \"versionName\": \"1.10\",\n" +
+                        "  \"apkUrl\": \"tok9771-1.10.apk\",\n" +
                         "  \"notes\": \"What changed\"\n" +
                         "}",
                     style = MaterialTheme.typography.bodySmall.copy(

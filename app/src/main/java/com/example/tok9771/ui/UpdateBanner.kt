@@ -65,14 +65,14 @@ fun UpdateBanner(
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    "UPDATE v${info.versionName} READY",
+                    "UPDATE AVAILABLE · v${info.versionName}",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.3.sp,
+                    letterSpacing = 1.1.sp,
                     color = TokPalette.Green
                 )
                 Text(
-                    info.notes.ifBlank { "A newer build is available to download." },
+                    info.notes.ifBlank { "Tap to download and install the new build." },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -83,29 +83,18 @@ fun UpdateBanner(
             Surface(
                 shape = CutCornerShape(8.dp),
                 color = TokPalette.Green.copy(alpha = 0.18f),
-                border = BorderStroke(1.dp, TokPalette.Green.copy(alpha = 0.6f))
+                border = BorderStroke(1.dp, TokPalette.Green.copy(alpha = 0.55f))
             ) {
-                Row(
-                    Modifier
+                Text(
+                    "VIEW",
+                    modifier = Modifier
                         .clickable(onClick = onOpen)
-                        .padding(horizontal = 11.dp, vertical = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Filled.Refresh,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp),
-                        tint = TokPalette.Green
-                    )
-                    Spacer(Modifier.width(5.dp))
-                    Text(
-                        "UPDATE",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.1.sp,
-                        color = TokPalette.Green
-                    )
-                }
+                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.1.sp,
+                    color = TokPalette.Green
+                )
             }
             Icon(
                 Icons.Filled.Close,

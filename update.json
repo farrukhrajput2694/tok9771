@@ -1,6 +1,6 @@
 {
-  "versionCode": 10,
-  "versionName": "1.9",
-  "apkUrl": "tok9771-1.9.apk",
-  "notes": "Hardened token detection: Scan inbox now falls back to the full SMS store if the inbox query fails, reports the exact reason on screen and in Activity, and the parser tolerates Unicode dashes, non-breaking spaces and invisible marks. The exact 9771 token message is covered by regression tests."
+  "versionCode": 11,
+  "versionName": "1.10",
+  "apkUrl": "tok9771-1.10.apk",
+  "notes": "Updates now have their own tab with a live badge, the Home screen shows a compact update status card, and the banner/Center were cleaned up (including corrupted characters). Settings links straight to the Update Center."
 }

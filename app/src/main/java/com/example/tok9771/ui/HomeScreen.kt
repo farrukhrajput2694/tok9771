@@ -10,6 +10,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,9 +24,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -49,7 +50,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -60,8 +60,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
@@ -76,6 +74,7 @@ import com.example.tok9771.SendTiming
 import com.example.tok9771.SenderFilter
 import com.example.tok9771.SmsInbox
 import com.example.tok9771.TokenSmsMatcher
+import com.example.tok9771.UpdateHub
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Duration
@@ -91,22 +90,14 @@ import java.util.Locale
 @Composable
 fun HomeScreen(
     tick: Int,
-    focusUpdate: Int,
     onRefresh: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenActivity: () -> Unit,
+    onOpenUpdates: () -> Unit,
     snackbar: SnackbarHostState
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-
-    val scrollState = rememberScrollState()
-    var updateCardY by remember { mutableIntStateOf(0) }
-    LaunchedEffect(focusUpdate, updateCardY) {
-        if (focusUpdate > 0 && updateCardY > 0) {
-            scrollState.animateScrollTo((updateCardY - 16).coerceAtLeast(0))
-        }
-    }
 
     val date = remember(tick) { Prefs.getNextTokenDate(context) }
     val expiryMinute = remember(tick) { Prefs.getExpiryMinute(context) }
@@ -223,7 +214,7 @@ fun HomeScreen(
     Column(
         Modifier
             .fillMaxSize()
-            .verticalScroll(scrollState)
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -284,8 +275,8 @@ fun HomeScreen(
                     sentForDate -> "TOK already sent for this date"
                     sendDateTime != null && now.isBefore(sendDateTime) ->
                         "TOK in ${formatDuration(Duration.between(now, sendDateTime))} " +
-                            "Â· ${Scheduler.formatMinute(effectiveSend)}"
-                    autoSendOn -> "Auto-send is on Â· ${Scheduler.formatMinute(effectiveSend)}"
+                            "· ${Scheduler.formatMinute(effectiveSend)}"
+                    autoSendOn -> "Auto-send is on · ${Scheduler.formatMinute(effectiveSend)}"
                     else -> "Auto-send is off"
                 },
                 onSendNow = { confirmSend = true },
@@ -317,13 +308,7 @@ fun HomeScreen(
 
         RecentActivityCard(logs = logs, onOpenActivity = onOpenActivity)
 
-        Box(
-            Modifier.onGloballyPositioned {
-                updateCardY = it.positionInParent().y.toInt()
-            }
-        ) {
-            UpdateCard(tick = tick, snackbar = snackbar)
-        }
+        UpdateStatusCard(onOpenUpdates = onOpenUpdates)
 
         if (lastBody != null && date != null) {
             HudCard(Modifier.fillMaxWidth()) {
@@ -702,6 +687,65 @@ private fun SetupCard(missing: List<String>, onOpenSettings: () -> Unit) {
 }
 
 @Composable
+private fun UpdateStatusCard(onOpenUpdates: () -> Unit) {
+    val pending = UpdateHub.pending
+    val hasUpdate = pending != null && pending.versionCode > UpdateHub.dismissedCode
+    val accent = if (hasUpdate) TokPalette.Green else TokPalette.Cyan
+
+    HudCard(Modifier.fillMaxWidth(), accent = accent) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onOpenUpdates)
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier
+                    .size(38.dp)
+                    .background(accent.copy(alpha = 0.14f), CutCornerShape(10.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Filled.Refresh,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = accent
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(
+                Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    "App updates",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    when {
+                        hasUpdate -> "v${pending!!.versionName} is ready to install"
+                        UpdateHub.upToDate -> "You are on the latest build"
+                        UpdateHub.error != null -> "Update check failed — tap to review"
+                        else -> "Open the update center to check for new builds"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Text(
+                "OPEN",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.1.sp,
+                color = accent
+            )
+        }
+    }
+}
+
+@Composable
 private fun ScheduleCard(
     date: LocalDate,
     expiryMinute: Int?,
@@ -818,7 +862,7 @@ private fun RecentActivityCard(logs: List<String>, onOpenActivity: () -> Unit) {
             } else {
                 logs.take(3).forEach { line ->
                     Text(
-                        "â€¢ $line",
+                        "• $line",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -854,3 +898,9 @@ private object IntentFactory {
         android.content.Intent(context, AutoSendReceiver::class.java)
             .setAction(AutoSendReceiver.ACTION_NOW)
 }
+
+
+
+
+
+

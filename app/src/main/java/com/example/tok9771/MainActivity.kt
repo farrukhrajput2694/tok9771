@@ -1,4 +1,4 @@
-package com.example.tok9771
+﻿package com.example.tok9771
 
 import android.Manifest
 import android.content.Intent
@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -57,6 +58,7 @@ import com.example.tok9771.ui.OnboardingScreen
 import com.example.tok9771.ui.SettingsScreen
 import com.example.tok9771.ui.TokTheme
 import com.example.tok9771.ui.UpdateBanner
+import com.example.tok9771.ui.UpdateScreen
 import com.example.tok9771.ui.hasPermission
 import kotlinx.coroutines.launch
 
@@ -91,7 +93,6 @@ private fun TokApp() {
     val context = LocalContext.current
     var tick by remember { mutableIntStateOf(0) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    var updateFocus by remember { mutableIntStateOf(0) }
     var onboardingDone by remember { mutableStateOf(Prefs.isOnboardingDone(context)) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -192,6 +193,7 @@ private fun TokApp() {
     val navTabs = remember {
         listOf(
             NavTab("Home", Icons.Filled.Home),
+            NavTab("Updates", Icons.Filled.Refresh),
             NavTab("Settings", Icons.Filled.Settings),
             NavTab("Activity", Icons.AutoMirrored.Filled.List)
         )
@@ -206,7 +208,7 @@ private fun TokApp() {
                 tabs = navTabs,
                 selected = tab,
                 onSelect = { tab = it },
-                badgeTabs = if (UpdateHub.bannerVisible) setOf(0) else emptySet()
+                badgeTabs = if (UpdateHub.bannerVisible) setOf(1) else emptySet()
             )
         }
     ) { innerPadding ->
@@ -226,10 +228,7 @@ private fun TokApp() {
                 pendingUpdate?.let { info ->
                     UpdateBanner(
                         info = info,
-                        onOpen = {
-                            tab = 0
-                            updateFocus++
-                        },
+                        onOpen = { tab = 1 },
                         onDismiss = { UpdateHub.dismiss(context) }
                     )
                 }
@@ -246,14 +245,19 @@ private fun TokApp() {
                     when (currentTab) {
                         0 -> HomeScreen(
                             tick = tick,
-                            focusUpdate = updateFocus,
                             onRefresh = { tick++ },
-                            onOpenSettings = { tab = 1 },
-                            onOpenActivity = { tab = 2 },
+                            onOpenSettings = { tab = 2 },
+                            onOpenActivity = { tab = 3 },
+                            onOpenUpdates = { tab = 1 },
                             snackbar = snackbar
                         )
 
-                        1 -> SettingsScreen(
+                        1 -> UpdateScreen(
+                            tick = tick,
+                            snackbar = snackbar
+                        )
+
+                        2 -> SettingsScreen(
                             tick = tick,
                             onRefresh = { tick++ },
                             onRequestPermissions = {
@@ -269,6 +273,7 @@ private fun TokApp() {
                                 }
                             },
                             onOpenExactAlarmSettings = { openExactAlarmSettings() },
+                            onOpenUpdates = { tab = 1 },
                             snackbar = snackbar
                         )
 
@@ -282,3 +287,8 @@ private fun TokApp() {
         }
     }
 }
+
+
+
+
+

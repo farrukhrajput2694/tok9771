@@ -65,6 +65,7 @@ fun SettingsScreen(
     onRefresh: () -> Unit,
     onRequestPermissions: () -> Unit,
     onOpenExactAlarmSettings: () -> Unit,
+    onOpenUpdates: () -> Unit,
     snackbar: SnackbarHostState
 ) {
     val context = LocalContext.current
@@ -83,7 +84,6 @@ fun SettingsScreen(
     val reminderMinutes = remember(tick) { Prefs.getReminderMinutes(context) }
     val effectiveReminders = remember(tick) { Scheduler.effectiveReminderMinutes(context) }
     val autoUpdateCheck = remember(tick) { Prefs.isAutoUpdateCheckEnabled(context) }
-    val updateSource = remember(tick) { Prefs.getUpdateUrl(context) }
     val pendingUpdate = UpdateHub.pending
     val updateBannerVisible = pendingUpdate != null &&
         pendingUpdate.versionCode > UpdateHub.dismissedCode
@@ -487,71 +487,29 @@ fun SettingsScreen(
 
                 HorizontalDivider()
 
-                when {
-                    pendingUpdate != null && updateBannerVisible -> Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        PulseDot(color = TokPalette.Green, size = 6.dp)
-                        Spacer(Modifier.size(8.dp))
-                        Text(
-                            "v${pendingUpdate.versionName} is ready to install",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = TokPalette.Green,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-
-                    else -> Text(
-                        if (updateSource.isBlank()) {
-                            "No update source linked yet. Set it in the Update center on Home."
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PulseDot(
+                        color = if (updateBannerVisible) TokPalette.Green else TokPalette.Cyan,
+                        size = 6.dp
+                    )
+                    Spacer(Modifier.size(8.dp))
+                    Text(
+                        if (updateBannerVisible) {
+                            "v${pendingUpdate?.versionName} is ready to install"
                         } else {
-                            "Channel linked. No newer build is waiting."
+                            "Manage checks, downloads and installs in the Updates tab."
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                if (updateSource.isNotBlank()) {
-                    Text(
-                        updateSource,
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontFamily = FontFamily.Monospace
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        fontWeight = if (updateBannerVisible) FontWeight.SemiBold
+                        else FontWeight.Normal,
+                        color = if (updateBannerVisible) TokPalette.Green
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f)
                     )
                 }
 
                 OutlinedButton(
-                    onClick = {
-                        if (updateSource.isBlank()) {
-                            scope.launch {
-                                snackbar.showSnackbar(
-                                    "Set an update URL in the Update center on Home first"
-                                )
-                            }
-                        } else {
-                            scope.launch {
-                                val result = runCatching { UpdateHub.check(context) }
-                                result.onSuccess { info ->
-                                    snackbar.showSnackbar(
-                                        if (info != null) {
-                                            "Version ${info.versionName} is available"
-                                        } else {
-                                            "You are on the latest version"
-                                        }
-                                    )
-                                }.onFailure { failure ->
-                                    snackbar.showSnackbar(
-                                        failure.message ?: "Could not check for updates"
-                                    )
-                                }
-                            }
-                        }
-                    },
+                    onClick = onOpenUpdates,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(
@@ -559,7 +517,7 @@ fun SettingsScreen(
                         contentDescription = null,
                         modifier = Modifier.padding(end = 6.dp)
                     )
-                    Text("Check for updates now")
+                    Text("Open update center")
                 }
             }
         }
