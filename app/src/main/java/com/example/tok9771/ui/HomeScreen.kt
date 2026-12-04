@@ -64,6 +64,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.tok9771.AutoSendReceiver
@@ -75,6 +76,8 @@ import com.example.tok9771.SenderFilter
 import com.example.tok9771.SmsInbox
 import com.example.tok9771.TokenSmsMatcher
 import com.example.tok9771.UpdateHub
+import com.example.tok9771.UpdateInstaller
+import com.example.tok9771.Updater
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Duration
@@ -291,6 +294,10 @@ fun HomeScreen(
             )
         }
 
+        if (UpdateHub.bannerVisible) {
+            HomeUpdateCard(snackbar = snackbar, onOpenUpdates = onOpenUpdates)
+        }
+
         if (missingSetup.isNotEmpty()) {
             SetupCard(missing = missingSetup, onOpenSettings = onOpenSettings)
         }
@@ -308,7 +315,9 @@ fun HomeScreen(
 
         RecentActivityCard(logs = logs, onOpenActivity = onOpenActivity)
 
-        UpdateStatusCard(onOpenUpdates = onOpenUpdates)
+        if (!UpdateHub.bannerVisible) {
+            UpdateStatusCard(onOpenUpdates = onOpenUpdates)
+        }
 
         if (lastBody != null && date != null) {
             HudCard(Modifier.fillMaxWidth()) {
@@ -681,6 +690,167 @@ private fun SetupCard(missing: List<String>, onOpenSettings: () -> Unit) {
             }
             TextButton(onClick = onOpenSettings) {
                 Text("Review", color = TokPalette.Amber)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeUpdateCard(
+    snackbar: SnackbarHostState,
+    onOpenUpdates: () -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val info = UpdateHub.pending ?: return
+    val downloading = UpdateInstaller.downloading
+    val progress = UpdateInstaller.progress
+    val progressKnown = UpdateInstaller.progressKnown
+    val downloaded = UpdateInstaller.downloadedFile != null
+    val awaitingPermission = UpdateInstaller.awaitingPermission
+    val error = UpdateInstaller.error
+    val percent = (progress * 100).toInt().coerceIn(0, 100)
+
+    HudCard(Modifier.fillMaxWidth(), accent = TokPalette.Green) {
+        Column(
+            Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(11.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(40.dp)
+                        .background(TokPalette.Green.copy(alpha = 0.14f), CutCornerShape(10.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Filled.Refresh,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = TokPalette.Green
+                    )
+                }
+                Spacer(Modifier.width(11.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "UPDATE READY",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.5.sp,
+                        color = TokPalette.Green
+                    )
+                    Text(
+                        "v${info.versionName} · code ${info.versionCode}",
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontFamily = FontFamily.Monospace
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                Surface(
+                    shape = CutCornerShape(7.dp),
+                    color = TokPalette.Green.copy(alpha = 0.18f),
+                    border = BorderStroke(1.dp, TokPalette.Green.copy(alpha = 0.5f))
+                ) {
+                    Text(
+                        "NEW",
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.1.sp,
+                        color = TokPalette.Green
+                    )
+                }
+            }
+
+            if (info.notes.isNotBlank()) {
+                Text(
+                    info.notes,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            when {
+                downloading -> {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            "Downloading and verifying the new APK…",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        if (progressKnown) {
+                            Text(
+                                "$percent%",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontFamily = FontFamily.Monospace
+                                ),
+                                color = TokPalette.Cyan
+                            )
+                        }
+                    }
+                    NeonProgressBar(
+                        progress = if (progressKnown) progress else 0.35f,
+                        height = 8.dp
+                    )
+                }
+
+                awaitingPermission -> {
+                    Text(
+                        "Allow \"Install unknown apps\" for TOK//9771. The installer opens " +
+                            "automatically when you return here.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedButton(
+                        onClick = { Updater.openInstallPermissionSettings(context) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Open install permission")
+                    }
+                }
+
+                else -> {
+                    GradientButton(
+                        text = "Install update",
+                        onClick = {
+                            if (downloaded) {
+                                val opened = UpdateInstaller.installDownloaded(context)
+                                if (!opened && !UpdateInstaller.awaitingPermission) {
+                                    scope.launch {
+                                        snackbar.showSnackbar(
+                                            UpdateInstaller.error ?: "Could not open the installer"
+                                        )
+                                    }
+                                }
+                            } else {
+                                scope.launch {
+                                    UpdateInstaller.downloadAndInstall(context, info)
+                                    UpdateInstaller.error?.let { snackbar.showSnackbar(it) }
+                                }
+                            }
+                        }
+                    )
+                    TextButton(
+                        onClick = onOpenUpdates,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Update details")
+                    }
+                }
+            }
+
+            if (error != null && !downloading) {
+                Text(
+                    error,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
             }
         }
     }

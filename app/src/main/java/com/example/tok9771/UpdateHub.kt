@@ -13,7 +13,7 @@ import androidx.compose.runtime.setValue
  * reflected everywhere immediately.
  */
 object UpdateHub {
-    private const val CHECK_INTERVAL_MS = 60L * 60L * 1000L
+    private const val CHECK_INTERVAL_MS = 15L * 60L * 1000L
     private var restored = false
 
     /** Newest build found on the channel, or null when the app is current/unlinked. */
@@ -43,9 +43,34 @@ object UpdateHub {
     fun restore(context: Context) {
         if (restored) return
         restored = true
-        pending = Prefs.getPendingUpdate(context)
+        val saved = Prefs.getPendingUpdate(context)
+        val installed = Updater.currentVersionCode(context)
+        val stillValid = saved?.takeIf { Updater.isStillPending(it.versionCode, installed) }
+        pending = stillValid
+        if (saved != null && stillValid == null) {
+            // The user already installed this build; do not offer it again.
+            Prefs.clearPendingUpdate(context)
+            Prefs.clearDismissedUpdateCode(context)
+            dismissedCode = 0
+        } else {
+            dismissedCode = Prefs.getDismissedUpdateCode(context)
+        }
         lastCheckedAt = Prefs.getLastUpdateCheckAt(context)
-        dismissedCode = Prefs.getDismissedUpdateCode(context)
+    }
+
+    /** Drops a saved update once its version is no longer newer than the installed app. */
+    fun syncWithInstalled(context: Context) {
+        val installed = Updater.currentVersionCode(context)
+        if (installed <= 0) return
+        val info = pending ?: return
+        if (!Updater.isStillPending(info.versionCode, installed)) {
+            clearPending(context)
+            upToDate = true
+            Prefs.addLog(
+                context,
+                "Update v${info.versionName} already installed as version $installed"
+            )
+        }
     }
 
     fun shouldAutoCheck(context: Context): Boolean =
@@ -67,6 +92,7 @@ object UpdateHub {
         dismissedCode = 0
         Prefs.clearPendingUpdate(context)
         Prefs.clearDismissedUpdateCode(context)
+        UpdateInstaller.reset()
     }
 
     fun reportError(message: String?) {
@@ -116,6 +142,7 @@ object UpdateHub {
             // A genuinely newer build should be shown even if an older one was hidden.
             dismissedCode = 0
             Prefs.clearDismissedUpdateCode(context)
+            UpdateInstaller.reset()
         }
         Prefs.savePendingUpdate(context, info)
     }

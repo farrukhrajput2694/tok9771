@@ -58,9 +58,9 @@ import androidx.compose.ui.unit.sp
 import com.example.tok9771.Prefs
 import com.example.tok9771.UpdateHub
 import com.example.tok9771.UpdateInfo
+import com.example.tok9771.UpdateInstaller
 import com.example.tok9771.Updater
 import kotlinx.coroutines.launch
-import java.io.File
 
 /**
  * In-app updater for the sideloaded APK.
@@ -82,8 +82,6 @@ fun UpdateCard(
     var url by remember(tick) { mutableStateOf(Prefs.getUpdateUrl(context)) }
     var showUrlDialog by remember { mutableStateOf(false) }
 
-    var downloading by remember { mutableStateOf(false) }
-    var downloadedFile by remember { mutableStateOf<File?>(null) }
     var pickedUri by remember { mutableStateOf<Uri?>(null) }
     var installBlocked by remember { mutableStateOf(false) }
     var autoCheck by remember(tick) {
@@ -95,6 +93,12 @@ fun UpdateCard(
     val error = UpdateHub.error
     val upToDate = UpdateHub.upToDate
     val lastCheckedAt = UpdateHub.lastCheckedAt
+    val downloading = UpdateInstaller.downloading
+    val progress = UpdateInstaller.progress
+    val progressKnown = UpdateInstaller.progressKnown
+    val downloadedFile = UpdateInstaller.downloadedFile
+    val awaitingPermission = UpdateInstaller.awaitingPermission
+    val installError = UpdateInstaller.error
 
     val currentCode = remember { Updater.currentVersionCode(context) }
     val currentName = remember { Updater.currentVersionName(context) }
@@ -107,33 +111,15 @@ fun UpdateCard(
         else -> TokPalette.Violet
     }
 
-    fun requestInstallPermission() {
-        installBlocked = true
-        Updater.openInstallPermissionSettings(context)
-    }
-
     fun tryInstallUri(uri: Uri) {
         if (!Updater.canInstallPackages(context)) {
-            requestInstallPermission()
+            installBlocked = true
+            Updater.openInstallPermissionSettings(context)
             return
         }
         installBlocked = false
         if (Updater.installFromUri(context, uri)) {
             Prefs.addLog(context, "Opened the installer for a selected APK")
-        } else {
-            UpdateHub.reportError("Could not open the Android installer.")
-        }
-    }
-
-    fun installDownloaded() {
-        val file = downloadedFile ?: return
-        if (!Updater.canInstallPackages(context)) {
-            requestInstallPermission()
-            return
-        }
-        installBlocked = false
-        if (Updater.installApkFile(context, file)) {
-            Prefs.addLog(context, "Opened the installer for the downloaded update")
         } else {
             UpdateHub.reportError("Could not open the Android installer.")
         }
@@ -171,41 +157,12 @@ fun UpdateCard(
     }
 
     fun downloadAndInstall(info: UpdateInfo) {
-        if (downloading) return
+        if (UpdateInstaller.downloading) return
         scope.launch {
-            UpdateHub.reportError(null)
-            downloading = true
-            val result = runCatching { Updater.download(context, info) }
-            downloading = false
-            result.onSuccess { file ->
-                downloadedFile = file
-                Prefs.addLog(
-                    context,
-                    "Update ${info.versionName} (${info.versionCode}) downloaded"
-                )
-                if (Updater.canInstallPackages(context)) {
-                    installDownloaded()
-                } else {
-                    requestInstallPermission()
-                }
-            }.onFailure { failure ->
-                UpdateHub.reportError(failure.message ?: "Download failed")
-                Prefs.addLog(context, "Update download failed: ${failure.message}")
-                snackbar.showSnackbar("Update download failed")
-            }
+            UpdateInstaller.downloadAndInstall(context, info)
+            UpdateInstaller.error?.let { snackbar.showSnackbar("Update download failed") }
         }
     }
-
-    val pulseTransition = rememberInfiniteTransition(label = "update-pulse")
-    val pulse by pulseTransition.animateFloat(
-        initialValue = 0.08f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1_100),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "update-pulse-progress"
-    )
 
     val statusTitle = when {
         downloading -> "DOWNLOADING"
@@ -326,10 +283,17 @@ fun UpdateCard(
             when {
                 downloading -> {
                     Text(
-                        "Downloading the new build…",
+                        if (progressKnown) {
+                            "Downloading the new build… ${(progress * 100).toInt()}%"
+                        } else {
+                            "Downloading the new build…"
+                        },
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    NeonProgressBar(progress = pulse, height = 8.dp)
+                    NeonProgressBar(
+                        progress = if (progressKnown) progress else 0.35f,
+                        height = 8.dp
+                    )
                     Text(
                         "The APK is verified before the installer opens.",
                         style = MaterialTheme.typography.bodySmall,
@@ -408,14 +372,22 @@ fun UpdateCard(
                             style = MaterialTheme.typography.bodySmall,
                             color = TokPalette.Green
                         )
-                        GradientButton("Install update", onClick = { installDownloaded() })
+                        GradientButton("Install update", onClick = {
+                            val opened = UpdateInstaller.installDownloaded(context)
+                            if (!opened && !UpdateInstaller.awaitingPermission) {
+                                UpdateHub.reportError(
+                                    UpdateInstaller.error ?: "Could not open the installer"
+                                )
+                            }
+                        })
                     } else {
-                        GradientButton("Download & install", onClick = { downloadAndInstall(info) })
+                        GradientButton("Install update", onClick = { downloadAndInstall(info) })
                     }
 
-                    if (installBlocked) {
+                    if (installBlocked || awaitingPermission) {
                         Text(
-                            "Allow \"Install unknown apps\" for TOK//9771, then tap install again.",
+                            "Allow \"Install unknown apps\" for TOK//9771. The installer " +
+                                "opens automatically when you come back here.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -440,7 +412,7 @@ fun UpdateCard(
                         TextButton(
                             onClick = {
                                 UpdateHub.dismiss(context)
-                                downloadedFile = null
+                                UpdateInstaller.reset()
                             }
                         ) {
                             Text("Hide banner")
@@ -542,7 +514,7 @@ fun UpdateCard(
                 }
             }
 
-            error?.let { message ->
+            (installError ?: error)?.let { message ->
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(verticalAlignment = Alignment.Top) {
                     Icon(
@@ -564,7 +536,7 @@ fun UpdateCard(
 
             SettingSwitch(
                 title = "Automatic update check",
-                subtitle = "Checks the channel about once an hour when the app opens",
+                subtitle = "Checks the channel every 15 minutes when the app opens",
                 checked = autoCheck,
                 onCheckedChange = { enabled ->
                     autoCheck = enabled
@@ -591,7 +563,7 @@ fun UpdateCard(
                 url = value.trim()
                 UpdateHub.clearPending(context)
                 UpdateHub.reportError(null)
-                downloadedFile = null
+                UpdateInstaller.reset()
                 installBlocked = false
                 pickedUri = null
                 showUrlDialog = false
@@ -751,9 +723,9 @@ private fun UpdateUrlDialog(
                 Text(
                     "The file should look like:\n" +
                         "{\n" +
-                        "  \"versionCode\": 11,\n" +
-                        "  \"versionName\": \"1.10\",\n" +
-                        "  \"apkUrl\": \"tok9771-1.10.apk\",\n" +
+                        "  \"versionCode\": 12,\n" +
+                        "  \"versionName\": \"1.11\",\n" +
+                        "  \"apkUrl\": \"tok9771-1.11.apk\",\n" +
                         "  \"notes\": \"What changed\"\n" +
                         "}",
                     style = MaterialTheme.typography.bodySmall.copy(

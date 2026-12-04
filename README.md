@@ -100,7 +100,7 @@ On Xiaomi / Redmi / POCO, Huawei, Oppo, Vivo, Realme and Samsung, also open the 
 | Already sent for that date | The automatic send is skipped to avoid duplicates. A manual send within 5 minutes also suppresses it. |
 | Phone was off at the send time | If the app runs later the same day, the send is retried within a few seconds. |
 | Reboot / timezone change | Alarms are rebuilt. |
-| New app version published | A persistent **update ready** banner appears on every tab, and the **Update center** offers a download-and-install button. |
+| New app version published | A persistent **update ready** banner appears on every tab, a card with an **Install update** button appears on Home, and the **Updates** tab has the full release details. |
 
 ## Updating the app
 
@@ -128,12 +128,15 @@ To publish a new version:
 
 GitHub's `releases/latest/download/...` link always points at the newest non-prerelease
 release, so the in-app URL never changes. With **Automatic update check** on (default), the
-app checks quietly at most once an hour when it opens; you can also tap **Check for updates
-now** in Settings or the Update center.
+app checks quietly about every 15 minutes when it opens (and while it stays open); you can
+also tap **Check for updates** in the Updates tab.
 
 When a newer `versionCode` is found, a persistent banner appears under the brand bar on every
-tab. Tap it to jump to the Update center, then tap **Download & install** and confirm the
-Android installer. The first time, Android asks you to allow installs from TOK//9771.
+tab and an **Update ready** card appears near the top of Home. Tap **Install update** once:
+the app downloads the APK, verifies its version and signing certificate, and opens the Android
+installer. The first time, Android asks you to allow installs from TOK//9771; after you grant
+that, the app opens the installer automatically when you return. Android always shows its own
+final confirmation, which cannot be skipped for a sideloaded app.
 
 If the URL is not reachable (or you downloaded the APK another way), **Install APK file**
 lets you pick a downloaded APK from the phone and install it directly.
@@ -147,9 +150,9 @@ The manifest is a small JSON file and can also be hosted anywhere with HTTPS:
 
 ```json
 {
-  "versionCode": 11,
-  "versionName": "1.10",
-  "apkUrl": "tok9771-1.10.apk",
+  "versionCode": 12,
+  "versionName": "1.11",
+  "apkUrl": "tok9771-1.11.apk",
   "notes": "What changed in this version"
 }
 ```

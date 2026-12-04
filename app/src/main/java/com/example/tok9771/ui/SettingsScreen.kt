@@ -477,7 +477,7 @@ fun SettingsScreen(
 
                 SettingSwitch(
                     title = "Automatic update check",
-                    subtitle = "Checks the channel about once an hour when the app opens",
+                    subtitle = "Checks the channel every 15 minutes when the app opens",
                     checked = autoUpdateCheck,
                     onCheckedChange = { enabled ->
                         Prefs.setAutoUpdateCheckEnabled(context, enabled)

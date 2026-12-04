@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.lifecycleScope
 import com.example.tok9771.ui.ActivityScreen
 import com.example.tok9771.ui.BrandBar
 import com.example.tok9771.ui.FuturisticBackground
@@ -85,6 +86,17 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // Rebuild alarms whenever the app comes to the foreground (settings may have changed).
         Scheduler.reschedule(this)
+
+        UpdateHub.restore(this)
+        UpdateHub.syncWithInstalled(this)
+        // Finish an install automatically after the user grants "install unknown apps".
+        UpdateInstaller.onReturnToApp(this)
+
+        if (Prefs.isOnboardingDone(this) && UpdateHub.shouldAutoCheck(this)) {
+            lifecycleScope.launch {
+                runCatching { UpdateHub.check(this@MainActivity, announce = false) }
+            }
+        }
     }
 }
 
@@ -97,11 +109,15 @@ private fun TokApp() {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    // Restore the persisted update state and quietly check the channel when the app opens.
+    // Restore the persisted update state; onResume performs the throttled channel check.
     remember { UpdateHub.restore(context) }
+    // Keep checking while the app stays open, so a release published during the day shows up.
     LaunchedEffect(Unit) {
-        if (Prefs.isOnboardingDone(context) && UpdateHub.shouldAutoCheck(context)) {
-            runCatching { UpdateHub.check(context, announce = false) }
+        while (true) {
+            kotlinx.coroutines.delay(15L * 60L * 1000L)
+            if (Prefs.isOnboardingDone(context) && UpdateHub.shouldAutoCheck(context)) {
+                runCatching { UpdateHub.check(context, announce = false) }
+            }
         }
     }
 
@@ -229,6 +245,14 @@ private fun TokApp() {
                     UpdateBanner(
                         info = info,
                         onOpen = { tab = 1 },
+                        onInstall = {
+                            if (!UpdateInstaller.downloading) {
+                                scope.launch {
+                                    UpdateInstaller.downloadAndInstall(context, info)
+                                    UpdateInstaller.error?.let { snackbar.showSnackbar(it) }
+                                }
+                            }
+                        },
                         onDismiss = { UpdateHub.dismiss(context) }
                     )
                 }

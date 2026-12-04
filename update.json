@@ -1,6 +1,6 @@
 {
-  "versionCode": 11,
-  "versionName": "1.10",
-  "apkUrl": "tok9771-1.10.apk",
-  "notes": "Updates now have their own tab with a live badge, the Home screen shows a compact update status card, and the banner/Center were cleaned up (including corrupted characters). Settings links straight to the Update Center."
+  "versionCode": 12,
+  "versionName": "1.11",
+  "apkUrl": "tok9771-1.11.apk",
+  "notes": "Fixed the update flow: the app no longer keeps offering a version you already installed, a new build shows an Install update card on Home, and one tap downloads, verifies, and opens the Android installer. Install permission is requested once and the installer opens automatically when you return."
 }

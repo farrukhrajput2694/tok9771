@@ -20,6 +20,15 @@ class UpdaterTest {
     }
 
     @Test
+    fun savedUpdateIsDroppedOnceInstalled() {
+        assertFalse(Updater.isStillPending(11, 11))
+        assertFalse(Updater.isStillPending(10, 11))
+        assertTrue(Updater.isStillPending(12, 11))
+        // An unreadable installed version should not hide a known update.
+        assertTrue(Updater.isStillPending(12, 0))
+    }
+
+    @Test
     fun resolvesRelativeApkLinksAgainstTheManifest() {
         assertEquals(
             "https://example.com/tok9771/tok9771-1.4.apk",

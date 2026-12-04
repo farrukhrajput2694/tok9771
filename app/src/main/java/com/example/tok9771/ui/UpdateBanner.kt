@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.tok9771.UpdateInfo
+import com.example.tok9771.UpdateInstaller
 
 /**
  * Slim always-visible strip that appears under the brand bar on every tab when a
@@ -36,6 +37,7 @@ import com.example.tok9771.UpdateInfo
 fun UpdateBanner(
     info: UpdateInfo,
     onOpen: () -> Unit,
+    onInstall: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -80,15 +82,23 @@ fun UpdateBanner(
                 )
             }
             Spacer(Modifier.width(8.dp))
+            val downloading = UpdateInstaller.downloading
             Surface(
                 shape = CutCornerShape(8.dp),
                 color = TokPalette.Green.copy(alpha = 0.18f),
                 border = BorderStroke(1.dp, TokPalette.Green.copy(alpha = 0.55f))
             ) {
                 Text(
-                    "VIEW",
+                    if (downloading) {
+                        val percent = (UpdateInstaller.progress * 100).toInt()
+                        if (UpdateInstaller.progressKnown) "$percent%" else "…"
+                    } else {
+                        "INSTALL"
+                    },
                     modifier = Modifier
-                        .clickable(onClick = onOpen)
+                        .clickable {
+                            if (downloading) onOpen() else onInstall()
+                        }
                         .padding(horizontal = 12.dp, vertical = 7.dp),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
