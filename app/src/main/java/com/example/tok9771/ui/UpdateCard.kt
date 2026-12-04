@@ -751,9 +751,9 @@ private fun UpdateUrlDialog(
                 Text(
                     "The file should look like:\n" +
                         "{\n" +
-                        "  \"versionCode\": 9,\n" +
-                        "  \"versionName\": \"1.8\",\n" +
-                        "  \"apkUrl\": \"tok9771-1.8.apk\",\n" +
+                        "  \"versionCode\": 10,\n" +
+                        "  \"versionName\": \"1.9\",\n" +
+                        "  \"apkUrl\": \"tok9771-1.9.apk\",\n" +
                         "  \"notes\": \"What changed\"\n" +
                         "}",
                     style = MaterialTheme.typography.bodySmall.copy(

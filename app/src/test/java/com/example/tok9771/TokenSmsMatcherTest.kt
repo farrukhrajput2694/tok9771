@@ -72,4 +72,24 @@ class TokenSmsMatcherTest {
         )
         assertEquals(LocalDate.of(2026, 11, 7), match?.details?.date)
     }
+
+    @Test
+    fun findsTheUsersExactMessageFromAnUnknownSender() {
+        val message =
+            "آپ ٹوکن نمبر 3390413455 سے سواری نمبر AVT2691 کے لیے 500 روپے کا فیول ریلیف " +
+                "حاصل کر سکتے ہیں۔ یہ ٹوکن ‎21:32 10-Dec‏ تک قابلِ استعمال ہے۔"
+        val match = TokenSmsMatcher.findNewestToken(
+            listOf(SmsRecord("9771", message, at("2026-12-03"))),
+            zone
+        )
+        assertEquals(LocalDate.of(2026, 12, 10), match?.details?.date)
+        assertEquals(21 * 60 + 32, match?.details?.expiryMinute)
+
+        val fromAlpha = TokenSmsMatcher.findNewestToken(
+            listOf(SmsRecord("FIRS", message, at("2026-12-03"))),
+            zone
+        )
+        assertEquals(LocalDate.of(2026, 12, 10), fromAlpha?.details?.date)
+        assertFalse(fromAlpha?.fromKnownSender ?: true)
+    }
 }

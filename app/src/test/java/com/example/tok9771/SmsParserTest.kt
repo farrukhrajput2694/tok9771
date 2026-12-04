@@ -157,4 +157,29 @@ class SmsParserTest {
             SmsParser.parse(sample, at("2026-11-01"), zone)
         )
     }
+
+    @Test
+    fun parsesTheUsersExactMessage() {
+        // Verbatim message, including the invisible LRM/RLM marks around "21:32 10-Dec".
+        val sample =
+            "آپ ٹوکن نمبر 3390413455 سے سواری نمبر AVT2691 کے لیے 500 روپے کا فیول ریلیف " +
+                "حاصل کر سکتے ہیں۔ یہ ٹوکن ‎21:32 10-Dec‏ تک قابلِ استعمال ہے۔"
+        val parsed = SmsParser.parseDetails(sample, at("2026-12-03"), zone)
+        assertEquals(LocalDate.of(2026, 12, 10), parsed?.date)
+        assertEquals(21 * 60 + 32, parsed?.expiryMinute)
+        assertEquals("3390413455", parsed?.tokenNumber)
+        assertEquals("AVT2691", parsed?.vehicleNumber)
+        assertEquals(500, parsed?.amountRupees)
+    }
+
+    @Test
+    fun parsesTheSameMessageWithAUnicodeDashAndNonBreakingSpace() {
+        // Some keyboards/clipboard paths replace the hyphen and the space.
+        val sample =
+            "آپ ٹوکن نمبر 3390413455 سے سواری نمبر AVT2691 کے لیے 500 روپے کا فیول ریلیف " +
+                "حاصل کر سکتے ہیں۔ یہ ٹوکن ‎21:32\u00A010\u2013Dec‏ تک قابلِ استعمال ہے۔"
+        val parsed = SmsParser.parseDetails(sample, at("2026-12-03"), zone)
+        assertEquals(LocalDate.of(2026, 12, 10), parsed?.date)
+        assertEquals(21 * 60 + 32, parsed?.expiryMinute)
+    }
 }

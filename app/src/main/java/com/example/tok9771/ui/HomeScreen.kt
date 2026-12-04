@@ -166,10 +166,18 @@ fun HomeScreen(
             return
         }
 
-        val recent = SmsInbox.recent(context)
+        val scan = SmsInbox.scan(context)
+        val recent = scan.messages
         if (recent.isEmpty()) {
-            Prefs.addLog(context, "Inbox scan found no SMS messages")
-            scope.launch { snackbar.showSnackbar("No SMS messages found in the inbox.") }
+            if (scan.error != null) {
+                Prefs.addLog(context, "Inbox scan could not read SMS: ${scan.error}")
+                scope.launch {
+                    snackbar.showSnackbar("Could not read SMS: ${scan.error}. See Activity log.")
+                }
+            } else {
+                Prefs.addLog(context, "Inbox scan found no SMS messages")
+                scope.launch { snackbar.showSnackbar("No SMS messages found in the inbox.") }
+            }
             return
         }
 

@@ -124,8 +124,10 @@ object SmsParser {
     ): Details? {
         if (text.isBlank()) return null
 
-        // Urdu/Arabic keyboards may produce ٠-٩ or ۰-۹. Mapping them keeps positions intact.
-        val normalized = normalizeDigits(text)
+        // Normalise digits, bidi marks and Unicode spaces/dashes so an unusual copy of the
+        // same message still matches. Every mapping is one character to one character, so the
+        // match positions used below stay valid.
+        val normalized = normalizeForParsing(text)
 
         val receivedDate = Instant.ofEpochMilli(receivedAtMillis).atZone(zone).toLocalDate()
         val year = receivedDate.year
@@ -255,13 +257,32 @@ object SmsParser {
         return hour * 60 + minute
     }
 
-    /** Converts Arabic-Indic (٠-٩) and Urdu/Persian (۰-۹) digits to ASCII. */
-    private fun normalizeDigits(text: String): String = buildString(text.length) {
+    /**
+     * Normalises text before matching:
+     *  - Arabic-Indic (٠-٩) and Urdu/Persian (۰-۹) digits to ASCII,
+     *  - invisible bidi/zero-width marks and non-breaking spaces to a plain space,
+     *  - Unicode dashes to an ASCII hyphen.
+     *
+     * Each character maps to exactly one character, so [MatchResult] positions stay valid.
+     */
+    private fun normalizeForParsing(text: String): String = buildString(text.length) {
         for (c in text) {
             append(
-                when (c) {
-                    in '\u0660'..'\u0669' -> '0' + (c - '\u0660')
-                    in '\u06F0'..'\u06F9' -> '0' + (c - '\u06F0')
+                when {
+                    c in '\u0660'..'\u0669' -> '0' + (c - '\u0660')
+                    c in '\u06F0'..'\u06F9' -> '0' + (c - '\u06F0')
+                    // Bidi and zero-width marks that can sit inside a date/time.
+                    c == '\u200E' || c == '\u200F' || c == '\u061C' -> ' '
+                    c in '\u202A'..'\u202E' -> ' '
+                    c in '\u2066'..'\u2069' -> ' '
+                    c == '\u200B' || c == '\u200C' || c == '\u200D' || c == '\uFEFF' -> ' '
+                    // Plain, non-breaking and thin spaces.
+                    c == '\u00A0' || c == '\u1680' || c == '\u2000' || c == '\u2001' ||
+                        c == '\u2002' || c == '\u2003' || c == '\u2004' || c == '\u2005' ||
+                        c == '\u2006' || c == '\u2007' || c == '\u2008' || c == '\u2009' ||
+                        c == '\u200A' || c == '\u202F' || c == '\u205F' || c == '\u3000' -> ' '
+                    // Hyphen variants.
+                    c in '\u2010'..'\u2015' || c == '\u2212' || c == '\uFE63' -> '-'
                     else -> c
                 }
             )

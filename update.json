@@ -1,6 +1,6 @@
 {
-  "versionCode": 9,
-  "versionName": "1.8",
-  "apkUrl": "tok9771-1.8.apk",
-  "notes": "Token detection is now more reliable: Scan inbox checks recent messages instead of only the newest 9771 SMS, recognises token messages from alphanumeric senders, understands Urdu month names, and explains exactly what the scan found."
+  "versionCode": 10,
+  "versionName": "1.9",
+  "apkUrl": "tok9771-1.9.apk",
+  "notes": "Hardened token detection: Scan inbox now falls back to the full SMS store if the inbox query fails, reports the exact reason on screen and in Activity, and the parser tolerates Unicode dashes, non-breaking spaces and invisible marks. The exact 9771 token message is covered by regression tests."
 }
