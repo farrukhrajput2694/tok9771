@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -420,14 +421,16 @@ private fun BrandWordmark(
     style: androidx.compose.ui.text.TextStyle,
     letterSpacing: androidx.compose.ui.unit.TextUnit
 ) {
-    Row {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             "TOK",
             style = style.copy(
                 brush = brandBrush(),
                 fontWeight = FontWeight.Bold,
                 letterSpacing = letterSpacing
-            )
+            ),
+            maxLines = 1,
+            softWrap = false
         )
         Text(
             " // ",
@@ -435,7 +438,9 @@ private fun BrandWordmark(
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.sp,
                 color = TokPalette.Cyan.copy(alpha = 0.9f)
-            )
+            ),
+            maxLines = 1,
+            softWrap = false
         )
         Text(
             "9771",
@@ -443,7 +448,9 @@ private fun BrandWordmark(
                 fontWeight = FontWeight.Bold,
                 letterSpacing = letterSpacing,
                 color = MaterialTheme.colorScheme.onSurface
-            )
+            ),
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -452,7 +459,7 @@ private fun BrandWordmark(
 fun BrandBar(
     armed: Boolean,
     modifier: Modifier = Modifier,
-    version: String = "1.15"
+    version: String = "1.16"
 ) {
     Column(
         modifier
@@ -507,13 +514,17 @@ fun BrandBar(
                     style = MaterialTheme.typography.labelSmall,
                     letterSpacing = 1.4.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = TokPalette.InkSoft
+                    color = TokPalette.InkSoft,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
                 BrandWordmark(
                     style = MaterialTheme.typography.titleLarge,
                     letterSpacing = 0.2.sp
                 )
             }
+            Spacer(Modifier.width(8.dp))
             Column(horizontalAlignment = Alignment.End) {
                 StatusPill(
                     label = if (armed) "Armed" else "Standby",
@@ -526,7 +537,9 @@ fun BrandBar(
                         fontFamily = FontFamily.Monospace
                     ),
                     letterSpacing = 0.2.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -573,7 +586,13 @@ fun InfoChip(
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
-            Text(text, style = MaterialTheme.typography.labelMedium)
+            Text(
+                text,
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -734,7 +753,7 @@ fun GlassButton(
             Modifier
                 .fillMaxSize()
                 .clickable(onClick = onClick)
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = 10.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -745,14 +764,16 @@ fun GlassButton(
                     modifier = Modifier.size(16.dp),
                     tint = TokPalette.InkSoft
                 )
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(5.dp))
             }
             Text(
                 text,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = TokPalette.Ink,
-                maxLines = 1
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

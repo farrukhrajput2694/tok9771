@@ -214,9 +214,9 @@ private fun TokApp() {
     val navTabs = remember {
         listOf(
             NavTab("Home", Icons.Filled.Home),
-            NavTab("Sync", Icons.Filled.Refresh),
+            NavTab("Updates", Icons.Filled.Refresh),
             NavTab("Settings", Icons.Filled.Settings),
-            NavTab("Menu", Icons.AutoMirrored.Filled.List)
+            NavTab("Activity", Icons.AutoMirrored.Filled.List)
         )
     }
 

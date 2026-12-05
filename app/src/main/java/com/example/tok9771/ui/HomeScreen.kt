@@ -1,4 +1,4 @@
-﻿@file:OptIn(ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalLayoutApi::class)
 
 package com.example.tok9771.ui
 
@@ -154,7 +154,7 @@ fun HomeScreen(
         if (!SmsInbox.hasReadPermission(context)) {
             Prefs.addLog(context, "Inbox scan failed: Read SMS permission is not granted")
             scope.launch {
-                snackbar.showSnackbar("Read SMS permission is missing — grant it in Settings.")
+                snackbar.showSnackbar("Read SMS permission is missing · grant it in Settings.")
             }
             return
         }
@@ -217,8 +217,8 @@ fun HomeScreen(
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 6.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         if (date == null) {
             EmptyHeroCard(
@@ -422,58 +422,59 @@ private fun HeroCard(
             ) {
                 Row(
                     Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Column(Modifier.weight(1f)) {
                         Text(
-                            "NEXT TOKEN",
+                            "NEXT TOKEN WINDOW",
                             style = MaterialTheme.typography.labelSmall,
-                            letterSpacing = 1.8.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            letterSpacing = 1.2.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
                         Text(
-                            "WINDOW",
+                            date.format(Prefs.dateFormatter).uppercase(),
                             style = MaterialTheme.typography.labelSmall,
-                            letterSpacing = 1.8.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            letterSpacing = 1.2.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = accent,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
                     }
-                    Text(
-                        date.format(Prefs.dateFormatter).uppercase(),
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(horizontal = 8.dp)
-                            .padding(top = 2.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        letterSpacing = 0.6.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
                     StatusPill(label = pill, color = accent)
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(
-                        headlineLabel.uppercase(),
-                        style = MaterialTheme.typography.labelMedium,
-                        letterSpacing = 1.6.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = accent
-                    )
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         headline,
                         style = MaterialTheme.typography.displaySmall.copy(
                             fontWeight = FontWeight.Bold,
-                            fontSize = 44.sp,
+                            fontSize = when {
+                                headline.length > 10 -> 32.sp
+                                headline.length > 7 -> 38.sp
+                                else -> 46.sp
+                            },
                             letterSpacing = (-1).sp
                         ),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         color = textColor
                     )
-                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        headlineLabel.uppercase(),
+                        style = MaterialTheme.typography.labelMedium,
+                        letterSpacing = 1.2.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = accent
+                    )
+                    Spacer(Modifier.height(4.dp))
                     Text(
                         supporting,
                         style = MaterialTheme.typography.bodySmall,
@@ -489,7 +490,7 @@ private fun HeroCard(
                         ProgressRing(
                             progress = animatedProgress,
                             color = accent,
-                            modifier = Modifier.size(74.dp)
+                            modifier = Modifier.size(66.dp)
                         )
                         Column(
                             Modifier.weight(1f),
@@ -527,12 +528,13 @@ private fun HeroCard(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         sendLine,
+                        modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
-                GradientButton("SEND TOK NOW", onClick = onSendNow)
+                GradientButton("Send TOK now", onClick = onSendNow)
 
                 Row(
                     Modifier.fillMaxWidth(),
@@ -768,7 +770,7 @@ private fun HomeUpdateCard(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            "Downloading and verifying the new APK…",
+                            "Downloading and verifying the new APK·",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -885,7 +887,7 @@ private fun UpdateStatusCard(onOpenUpdates: () -> Unit) {
                     when {
                         hasUpdate -> "v${pending!!.versionName} is ready to install"
                         UpdateHub.upToDate -> "You are on the latest build"
-                        UpdateHub.error != null -> "Update check failed — tap to review"
+                        UpdateHub.error != null -> "Update check failed · tap to review"
                         else -> "Open the update center to check for new builds"
                     },
                     style = MaterialTheme.typography.bodySmall,
@@ -1077,7 +1079,7 @@ private fun RecentActivityCard(logs: List<String>, onOpenActivity: () -> Unit) {
             } else {
                 logs.take(3).forEach { line ->
                     Text(
-                        "• $line",
+                        "· $line",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
