@@ -1,6 +1,6 @@
 {
-  "versionCode": 15,
-  "versionName": "1.14",
-  "apkUrl": "tok9771-1.14.apk",
-  "notes": "Reference-match UI refresh: steel-blue mist canvas with a luminous centre, translucent frosted glass cards, cyan-to-teal accents, a compact dark glass navigation bar, and a hero rebuilt around the next token window, countdown, utilisation ring, token chips and timeline plan. Onboarding and splash updated to the same palette. SMS 9771 token automation is unchanged."
+  "versionCode": 16,
+  "versionName": "1.15",
+  "apkUrl": "tok9771-1.15.apk",
+  "notes": "Maintenance release: rebuilt from the verified v1.14 Compose sources, kept the mist/glass dashboard and SMS token automation unchanged, and refreshed the GitHub release pipeline so future updates install in place."
 }
