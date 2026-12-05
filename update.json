@@ -1,6 +1,6 @@
 {
-  "versionCode": 17,
-  "versionName": "1.16",
-  "apkUrl": "tok9771-1.16.apk",
-  "notes": "Layout fit release: restored the 16 dp screen margins from the reference design, rebuilt the hero header so the token date sits under its label, matched the headline order and sizing, and fixed the bottom tabs to read Home, Updates, Settings and Activity. Long labels now shrink or ellipsize instead of running off the screen. SMS 9771 token automation is unchanged."
+  "versionCode": 18,
+  "versionName": "1.17",
+  "apkUrl": "tok9771-1.17.apk",
+  "notes": "Card width fix: the Home screen now gives the glass cards the full screen width with a slim 6 dp edge margin, so the hero card no longer looks narrow or squeezed. The token date stays under its label, the pill stays inside the card, and long values wrap or shrink instead of pushing past the rounded edge. SMS 9771 token automation is unchanged."
 }
