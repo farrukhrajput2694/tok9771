@@ -1,6 +1,6 @@
 {
-  "versionCode": 19,
-  "versionName": "1.18",
-  "apkUrl": "tok9771-1.18.apk",
-  "notes": "Hero card background fix: the tinted background inside the Home token card now fills the whole card instead of stopping partway down, so the card background matches its rounded shape at every height. The same fix applies to the empty 'no token yet' card. SMS 9771 token automation is unchanged."
+  "versionCode": 20,
+  "versionName": "1.19",
+  "apkUrl": "tok9771-1.19.apk",
+  "notes": "Hero card fully redesigned: cleaner hierarchy (status/date header, bold headline, readable details, and a compact progress panel), smoother animations, and a full-card background that always fills the rounded card. Also smoother layout transitions across the card. SMS 9771 token automation is unchanged."
 }
