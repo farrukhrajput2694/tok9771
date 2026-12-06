@@ -1,6 +1,6 @@
 {
-  "versionCode": 18,
-  "versionName": "1.17",
-  "apkUrl": "tok9771-1.17.apk",
-  "notes": "Card width fix: the Home screen now gives the glass cards the full screen width with a slim 6 dp edge margin, so the hero card no longer looks narrow or squeezed. The token date stays under its label, the pill stays inside the card, and long values wrap or shrink instead of pushing past the rounded edge. SMS 9771 token automation is unchanged."
+  "versionCode": 19,
+  "versionName": "1.18",
+  "apkUrl": "tok9771-1.18.apk",
+  "notes": "Hero card background fix: the tinted background inside the Home token card now fills the whole card instead of stopping partway down, so the card background matches its rounded shape at every height. The same fix applies to the empty 'no token yet' card. SMS 9771 token automation is unchanged."
 }

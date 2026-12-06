@@ -389,27 +389,30 @@ private fun HeroCard(
     }
     val textColor = MaterialTheme.colorScheme.onBackground
 
+    val cardShape = RoundedCornerShape(30.dp)
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(30.dp),
+        shape = cardShape,
         color = Color.Transparent,
         border = BorderStroke(1.dp, TokPalette.GlassEdge),
         shadowElevation = 18.dp
     ) {
         Box(
-            Modifier.background(glassBrush())
+            Modifier
+                .fillMaxWidth()
+                .clip(cardShape)
+                .background(glassBrush())
         ) {
+            // The accent wash must cover the entire card, not a fixed-height band, so the
+            // tint keeps going on tall cards instead of stopping partway down.
             Box(
                 Modifier
-                    .fillMaxWidth()
-                    .height(230.dp)
+                    .matchParentSize()
                     .background(
-                        Brush.linearGradient(
-                            listOf(
-                                accent.copy(alpha = 0.18f),
-                                Color.Transparent,
-                                Color.Transparent
-                            )
+                        Brush.verticalGradient(
+                            0f to accent.copy(alpha = 0.20f),
+                            0.55f to accent.copy(alpha = 0.08f),
+                            1f to accent.copy(alpha = 0.03f)
                         )
                     )
             )
@@ -560,27 +563,28 @@ private fun HeroCard(
 
 @Composable
 private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
+    val cardShape = RoundedCornerShape(30.dp)
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(30.dp),
+        shape = cardShape,
         color = Color.Transparent,
         border = BorderStroke(1.dp, TokPalette.GlassEdge),
         shadowElevation = 18.dp
     ) {
         Box(
-            Modifier.background(glassBrush())
+            Modifier
+                .fillMaxWidth()
+                .clip(cardShape)
+                .background(glassBrush())
         ) {
             Box(
                 Modifier
-                    .fillMaxWidth()
-                    .height(210.dp)
+                    .matchParentSize()
                     .background(
-                        Brush.linearGradient(
-                            listOf(
-                                TokPalette.Cyan.copy(alpha = 0.18f),
-                                Color.Transparent,
-                                Color.Transparent
-                            )
+                        Brush.verticalGradient(
+                            0f to TokPalette.Cyan.copy(alpha = 0.20f),
+                            0.55f to TokPalette.Cyan.copy(alpha = 0.08f),
+                            1f to TokPalette.Cyan.copy(alpha = 0.03f)
                         )
                     )
             )
