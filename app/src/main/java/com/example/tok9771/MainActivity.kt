@@ -14,14 +14,19 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -243,8 +248,14 @@ private fun TokApp() {
             AnimatedVisibility(
                 visible = pendingUpdate != null &&
                     pendingUpdate.versionCode > UpdateHub.dismissedCode,
-                enter = fadeIn(tween(200)) + expandVertically(tween(220)),
-                exit = fadeOut(tween(140)) + shrinkVertically(tween(160))
+                enter = fadeIn(tween(260, easing = FastOutSlowInEasing)) +
+                    expandVertically(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioLowBouncy,
+                            stiffness = Spring.StiffnessMediumLow
+                        )
+                    ),
+                exit = fadeOut(tween(180)) + shrinkVertically(tween(200, easing = FastOutSlowInEasing))
             ) {
                 pendingUpdate?.let { info ->
                     UpdateBanner(
@@ -266,8 +277,24 @@ private fun TokApp() {
                 AnimatedContent(
                     targetState = tab,
                     transitionSpec = {
-                        (fadeIn(tween(220)) + slideInHorizontally { it / 14 }) togetherWith
-                            (fadeOut(tween(140)) + slideOutHorizontally { -it / 14 })
+                        val forward = targetState > initialState
+                        val slideIn = slideInHorizontally(
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioLowBouncy,
+                                stiffness = Spring.StiffnessMediumLow
+                            )
+                        ) { full -> if (forward) full / 10 else -full / 10 }
+                        val slideOut = slideOutHorizontally(
+                            animationSpec = tween(220, easing = FastOutSlowInEasing)
+                        ) { full -> if (forward) -full / 10 else full / 10 }
+                        (fadeIn(tween(240, easing = FastOutSlowInEasing)) + scaleIn(
+                            initialScale = 0.985f,
+                            animationSpec = tween(240, easing = FastOutSlowInEasing)
+                        ) + slideIn) togetherWith
+                            (fadeOut(tween(180, easing = FastOutSlowInEasing)) + scaleOut(
+                                targetScale = 0.985f,
+                                animationSpec = tween(180, easing = FastOutSlowInEasing)
+                            ) + slideOut)
                     },
                     label = "tab-content"
                 ) { currentTab ->

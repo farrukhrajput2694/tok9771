@@ -7,9 +7,15 @@ import android.os.Build
 import android.os.PowerManager
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -157,7 +163,7 @@ fun HomeScreen(
         if (!SmsInbox.hasReadPermission(context)) {
             Prefs.addLog(context, "Inbox scan failed: Read SMS permission is not granted")
             scope.launch {
-                snackbar.showSnackbar("Read SMS permission is missing · grant it in Settings.")
+                snackbar.showSnackbar("Read SMS permission is missing Â· grant it in Settings.")
             }
             return
         }
@@ -280,8 +286,8 @@ fun HomeScreen(
                     sentForDate -> "TOK already sent for this date"
                     sendDateTime != null && now.isBefore(sendDateTime) ->
                         "TOK in ${formatDuration(Duration.between(now, sendDateTime))} " +
-                            "· ${Scheduler.formatMinute(effectiveSend)}"
-                    autoSendOn -> "Auto-send is on · ${Scheduler.formatMinute(effectiveSend)}"
+                            "Â· ${Scheduler.formatMinute(effectiveSend)}"
+                    autoSendOn -> "Auto-send is on Â· ${Scheduler.formatMinute(effectiveSend)}"
                     else -> "Auto-send is off"
                 },
                 onSendNow = { confirmSend = true },
@@ -386,16 +392,40 @@ private fun HeroCard(
         pill == "TODAY" -> TokPalette.Amber
         else -> TokPalette.Cyan
     }
-    val shape = RoundedCornerShape(30.dp)
+    val shape = RoundedCornerShape(32.dp)
+    val pulse = rememberInfiniteTransition(label = "hero-pulse")
+    val glowShift by pulse.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(5200, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "hero-glow"
+    )
+    val glowAlpha by pulse.animateFloat(
+        initialValue = 0.14f,
+        targetValue = 0.26f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2600, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "hero-glow-alpha"
+    )
 
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .animateContentSize(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)),
+            .animateContentSize(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                )
+            ),
         shape = shape,
         color = Color.Transparent,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.85f)),
-        shadowElevation = 10.dp
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.90f)),
+        shadowElevation = 12.dp
     ) {
         Box(
             Modifier
@@ -404,45 +434,47 @@ private fun HeroCard(
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            Color(0xFFF7FCFF),
-                            Color(0xFFEDF6FB),
-                            Color(0xFFE6F1F8)
+                            Color(0xFFF8FCFF),
+                            Color(0xFFEEF7FB),
+                            Color(0xFFE7F2F8)
                         )
                     )
                 )
         ) {
-            // Full-card tint (covers the entire card; never fades to transparent).
+            // Full-card solid tint (fills entire rounded card, no transparent fade).
             Box(
                 Modifier
                     .matchParentSize()
                     .background(
-                        Brush.verticalGradient(
+                        Brush.linearGradient(
                             listOf(
-                                accent.copy(alpha = 0.16f),
-                                accent.copy(alpha = 0.07f),
-                                accent.copy(alpha = 0.10f)
+                                accent.copy(alpha = 0.18f),
+                                accent.copy(alpha = 0.08f),
+                                TokPalette.Ice.copy(alpha = 0.10f),
+                                accent.copy(alpha = 0.12f)
                             )
                         )
                     )
             )
-            // Decorative glow, clipped inside the card.
+            // Soft animated aura, clipped to card.
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
-                    .size(240.dp)
+                    .size(260.dp)
                     .background(
                         Brush.radialGradient(
-                            colors = listOf(accent.copy(alpha = 0.22f), Color.Transparent)
+                            colors = listOf(accent.copy(alpha = glowAlpha), Color.Transparent)
                         )
                     )
             )
             Box(
                 Modifier
                     .align(Alignment.BottomStart)
-                    .size(160.dp)
+                    .padding(start = (18 + (glowShift * 10)).dp, bottom = 8.dp)
+                    .size(170.dp)
                     .background(
                         Brush.radialGradient(
-                            colors = listOf(TokPalette.Ice.copy(alpha = 0.18f), Color.Transparent)
+                            colors = listOf(TokPalette.Cyan.copy(alpha = 0.12f), Color.Transparent)
                         )
                     )
             )
@@ -451,25 +483,21 @@ private fun HeroCard(
                 Modifier
                     .fillMaxWidth()
                     .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.Top
                 ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                Modifier
-                                    .size(8.dp)
-                                    .background(accent, CircleShape)
-                            )
+                            PulseDot(color = accent)
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 "NEXT TOKEN",
                                 style = MaterialTheme.typography.labelSmall,
-                                letterSpacing = 1.5.sp,
+                                letterSpacing = 1.6.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -487,94 +515,98 @@ private fun HeroCard(
                     StatusPill(label = pill, color = accent)
                 }
 
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                // Main focal area
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = Color.White.copy(alpha = 0.42f),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.70f))
                 ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            headlineLabel.uppercase(),
-                            style = MaterialTheme.typography.labelMedium,
-                            letterSpacing = 1.2.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = accent
-                        )
-                        Text(
-                            headline,
-                            style = MaterialTheme.typography.displaySmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = when {
-                                    headline.length > 10 -> 34.sp
-                                    headline.length > 7 -> 42.sp
-                                    else -> 52.sp
-                                },
-                                lineHeight = when {
-                                    headline.length > 10 -> 38.sp
-                                    headline.length > 7 -> 46.sp
-                                    else -> 56.sp
-                                },
-                                letterSpacing = (-0.8).sp
-                            ),
-                            color = MaterialTheme.colorScheme.onBackground,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            supporting,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            lineHeight = 20.sp
-                        )
-                    }
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                headlineLabel.uppercase(),
+                                style = MaterialTheme.typography.labelMedium,
+                                letterSpacing = 1.2.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = accent
+                            )
+                            Text(
+                                headline,
+                                style = MaterialTheme.typography.displaySmall.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = when {
+                                        headline.length > 10 -> 32.sp
+                                        headline.length > 7 -> 40.sp
+                                        else -> 50.sp
+                                    },
+                                    lineHeight = when {
+                                        headline.length > 10 -> 36.sp
+                                        headline.length > 7 -> 44.sp
+                                        else -> 54.sp
+                                    },
+                                    letterSpacing = (-0.8).sp
+                                ),
+                                color = MaterialTheme.colorScheme.onBackground,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                supporting,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                lineHeight = 20.sp
+                            )
+                        }
 
-                    if (progress != null) {
-                        Surface(
-                            shape = RoundedCornerShape(24.dp),
-                            color = Color.White.copy(alpha = 0.55f),
-                            border = BorderStroke(1.dp, accent.copy(alpha = 0.18f))
-                        ) {
-                            Box(Modifier.padding(10.dp), contentAlignment = Alignment.Center) {
+                        Box(contentAlignment = Alignment.Center) {
+                            if (progress != null) {
                                 ProgressRing(
                                     progress = progress,
                                     color = accent,
-                                    modifier = Modifier.size(96.dp)
+                                    modifier = Modifier.size(102.dp)
                                 )
-                            }
-                        }
-                    } else {
-                        Surface(
-                            shape = RoundedCornerShape(24.dp),
-                            color = accent.copy(alpha = 0.10f),
-                            border = BorderStroke(1.dp, accent.copy(alpha = 0.22f))
-                        ) {
-                            Column(
-                                Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                Text(
-                                    when {
-                                        daysToDate > 0 -> daysToDate.toString()
-                                        daysToDate == 0L -> "0"
-                                        else -> "!"
-                                    },
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = accent
-                                )
-                                Text(
-                                    when {
-                                        daysToDate == 1L -> "DAY LEFT"
-                                        daysToDate > 1L -> "DAYS LEFT"
-                                        daysToDate == 0L -> "TODAY"
-                                        else -> "PAST DUE"
-                                    },
-                                    style = MaterialTheme.typography.labelSmall,
-                                    letterSpacing = 0.8.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                            } else {
+                                Surface(
+                                    shape = RoundedCornerShape(24.dp),
+                                    color = accent.copy(alpha = 0.10f),
+                                    border = BorderStroke(1.dp, accent.copy(alpha = 0.22f)),
+                                    modifier = Modifier.size(102.dp)
+                                ) {
+                                    Column(
+                                        Modifier.fillMaxSize(),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
+                                    ) {
+                                        Text(
+                                            when {
+                                                daysToDate > 0 -> daysToDate.toString()
+                                                daysToDate == 0L -> "0"
+                                                else -> "!"
+                                            },
+                                            style = MaterialTheme.typography.headlineMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = accent
+                                        )
+                                        Text(
+                                            when {
+                                                daysToDate == 1L -> "DAY LEFT"
+                                                daysToDate > 1L -> "DAYS LEFT"
+                                                daysToDate == 0L -> "TODAY"
+                                                else -> "PAST DUE"
+                                            },
+                                            style = MaterialTheme.typography.labelSmall,
+                                            letterSpacing = 0.8.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -593,8 +625,8 @@ private fun HeroCard(
 
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White.copy(alpha = 0.55f),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.70f))
+                    color = Color.White.copy(alpha = 0.58f),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.75f))
                 ) {
                     Row(
                         Modifier
@@ -602,7 +634,14 @@ private fun HeroCard(
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        PulseDot(color = accent)
+                        Box(
+                            Modifier
+                                .size(28.dp)
+                                .background(accent.copy(alpha = 0.12f), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box(Modifier.size(8.dp).background(accent, CircleShape))
+                        }
                         Spacer(Modifier.width(10.dp))
                         Text(
                             sendLine,
@@ -642,13 +681,30 @@ private fun HeroCard(
 
 @Composable
 private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
-    val shape = RoundedCornerShape(30.dp)
+    val shape = RoundedCornerShape(32.dp)
+    val pulse = rememberInfiniteTransition(label = "empty-pulse")
+    val glowAlpha by pulse.animateFloat(
+        initialValue = 0.12f,
+        targetValue = 0.24f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2600, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "empty-glow"
+    )
     Surface(
-        modifier = Modifier.fillMaxWidth().animateContentSize(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .animateContentSize(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                )
+            ),
         shape = shape,
         color = Color.Transparent,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.85f)),
-        shadowElevation = 10.dp
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.90f)),
+        shadowElevation = 12.dp
     ) {
         Box(
             Modifier
@@ -656,7 +712,7 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                 .clip(shape)
                 .background(
                     Brush.verticalGradient(
-                        listOf(Color(0xFFF7FCFF), Color(0xFFEDF6FB), Color(0xFFE6F1F8))
+                        listOf(Color(0xFFF8FCFF), Color(0xFFEEF7FB), Color(0xFFE7F2F8))
                     )
                 )
         ) {
@@ -664,11 +720,12 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                 Modifier
                     .matchParentSize()
                     .background(
-                        Brush.verticalGradient(
+                        Brush.linearGradient(
                             listOf(
-                                TokPalette.Cyan.copy(alpha = 0.16f),
-                                TokPalette.Teal.copy(alpha = 0.06f),
-                                TokPalette.Cyan.copy(alpha = 0.08f)
+                                TokPalette.Cyan.copy(alpha = 0.18f),
+                                TokPalette.Teal.copy(alpha = 0.07f),
+                                TokPalette.Ice.copy(alpha = 0.10f),
+                                TokPalette.Cyan.copy(alpha = 0.10f)
                             )
                         )
                     )
@@ -676,10 +733,10 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
-                    .size(200.dp)
+                    .size(220.dp)
                     .background(
                         Brush.radialGradient(
-                            colors = listOf(TokPalette.Cyan.copy(alpha = 0.20f), Color.Transparent)
+                            colors = listOf(TokPalette.Cyan.copy(alpha = glowAlpha), Color.Transparent)
                         )
                     )
             )
@@ -826,7 +883,7 @@ private fun HomeUpdateCard(
                         color = TokPalette.Green
                     )
                     Text(
-                        "v${info.versionName} · code ${info.versionCode}",
+                        "v${info.versionName} Â· code ${info.versionCode}",
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontFamily = FontFamily.Monospace
                         ),
@@ -866,7 +923,7 @@ private fun HomeUpdateCard(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            "Downloading and verifying the new APK·",
+                            "Downloading and verifying the new APKÂ·",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -983,7 +1040,7 @@ private fun UpdateStatusCard(onOpenUpdates: () -> Unit) {
                     when {
                         hasUpdate -> "v${pending!!.versionName} is ready to install"
                         UpdateHub.upToDate -> "You are on the latest build"
-                        UpdateHub.error != null -> "Update check failed · tap to review"
+                        UpdateHub.error != null -> "Update check failed Â· tap to review"
                         else -> "Open the update center to check for new builds"
                     },
                     style = MaterialTheme.typography.bodySmall,
@@ -1175,7 +1232,7 @@ private fun RecentActivityCard(logs: List<String>, onOpenActivity: () -> Unit) {
             } else {
                 logs.take(3).forEach { line ->
                     Text(
-                        "· $line",
+                        "Â· $line",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

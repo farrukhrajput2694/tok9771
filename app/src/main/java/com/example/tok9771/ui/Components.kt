@@ -463,7 +463,7 @@ private fun BrandWordmark(
 fun BrandBar(
     armed: Boolean,
     modifier: Modifier = Modifier,
-    version: String = "1.23"
+    version: String = "2.0"
 ) {
     Column(
         modifier
@@ -918,6 +918,7 @@ fun NeonBottomBar(
                             } else {
                                 Color.Transparent
                             },
+                            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                             label = "nav-background"
                         )
                         val foreground by animateColorAsState(
@@ -926,6 +927,7 @@ fun NeonBottomBar(
                             } else {
                                 Color(0xFFE8F2F7)
                             },
+                            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                             label = "nav-foreground"
                         )
                         Column(

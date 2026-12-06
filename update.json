@@ -1,6 +1,6 @@
 {
-  "versionCode": 24,
-  "versionName": "1.23",
-  "apkUrl": "tok9771-1.23.apk",
-  "notes": "Smoother UI animations and automatic time sync: when a 9771 token SMS arrives (or is scanned from inbox), the app saves its expiry time and automatically sets the send/reminder schedule from that SMS time. Main card also keeps the solid full-card background. SMS 9771 token automation is unchanged."
+  "versionCode": 25,
+  "versionName": "2.0",
+  "apkUrl": "tok9771-2.0.apk",
+  "notes": "TOK//9771 2.0: redesigned main Home card with a bold focal layout, animated glow, and buttery-smooth spring transitions across tabs and progress. Auto time sync remains: when a 9771 token SMS arrives/scans, the app follows its expiry time to set send/reminders automatically. SMS 9771 automation unchanged."
 }
