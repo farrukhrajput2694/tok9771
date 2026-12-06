@@ -394,36 +394,55 @@ private fun HeroCard(
             .animateContentSize(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)),
         shape = shape,
         color = Color.Transparent,
-        border = BorderStroke(1.dp, TokPalette.GlassEdge),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.85f)),
         shadowElevation = 10.dp
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .background(glassBrush())
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            Color(0xFFF7FCFF),
+                            Color(0xFFEDF6FB),
+                            Color(0xFFE6F1F8)
+                        )
+                    )
+                )
         ) {
-            // Full-card background that always follows the card bounds.
+            // Full-card tint (covers the entire card; never fades to transparent).
             Box(
                 Modifier
                     .matchParentSize()
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                accent.copy(alpha = 0.14f),
-                                accent.copy(alpha = 0.04f),
-                                Color.Transparent
+                                accent.copy(alpha = 0.16f),
+                                accent.copy(alpha = 0.07f),
+                                accent.copy(alpha = 0.10f)
                             )
+                        )
+                    )
+            )
+            // Decorative glow, clipped inside the card.
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .size(240.dp)
+                    .background(
+                        Brush.radialGradient(
+                            colors = listOf(accent.copy(alpha = 0.22f), Color.Transparent)
                         )
                     )
             )
             Box(
                 Modifier
-                    .align(Alignment.TopEnd)
-                    .size(220.dp)
+                    .align(Alignment.BottomStart)
+                    .size(160.dp)
                     .background(
                         Brush.radialGradient(
-                            colors = listOf(accent.copy(alpha = 0.22f), Color.Transparent)
+                            colors = listOf(TokPalette.Ice.copy(alpha = 0.18f), Color.Transparent)
                         )
                     )
             )
@@ -512,8 +531,8 @@ private fun HeroCard(
                     if (progress != null) {
                         Surface(
                             shape = RoundedCornerShape(24.dp),
-                            color = Color.White.copy(alpha = 0.22f),
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.40f))
+                            color = Color.White.copy(alpha = 0.55f),
+                            border = BorderStroke(1.dp, accent.copy(alpha = 0.18f))
                         ) {
                             Box(Modifier.padding(10.dp), contentAlignment = Alignment.Center) {
                                 ProgressRing(
@@ -574,8 +593,8 @@ private fun HeroCard(
 
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White.copy(alpha = 0.20f),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.34f))
+                    color = Color.White.copy(alpha = 0.55f),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.70f))
                 ) {
                     Row(
                         Modifier
@@ -628,14 +647,18 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
         modifier = Modifier.fillMaxWidth().animateContentSize(),
         shape = shape,
         color = Color.Transparent,
-        border = BorderStroke(1.dp, TokPalette.GlassEdge),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.85f)),
         shadowElevation = 10.dp
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .background(glassBrush())
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color(0xFFF7FCFF), Color(0xFFEDF6FB), Color(0xFFE6F1F8))
+                    )
+                )
         ) {
             Box(
                 Modifier
@@ -644,8 +667,8 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                         Brush.verticalGradient(
                             listOf(
                                 TokPalette.Cyan.copy(alpha = 0.16f),
-                                TokPalette.Teal.copy(alpha = 0.05f),
-                                Color.Transparent
+                                TokPalette.Teal.copy(alpha = 0.06f),
+                                TokPalette.Cyan.copy(alpha = 0.08f)
                             )
                         )
                     )
