@@ -386,12 +386,7 @@ private fun HeroCard(
         pill == "TODAY" -> TokPalette.Amber
         else -> TokPalette.Cyan
     }
-    val animatedProgress by animateFloatAsState(
-        targetValue = (progress ?: 0f).coerceIn(0f, 1f),
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
-        label = "token-progress"
-    )
-    val shape = RoundedCornerShape(28.dp)
+    val shape = RoundedCornerShape(30.dp)
 
     Surface(
         modifier = Modifier
@@ -400,7 +395,7 @@ private fun HeroCard(
         shape = shape,
         color = Color.Transparent,
         border = BorderStroke(1.dp, TokPalette.GlassEdge),
-        shadowElevation = 8.dp
+        shadowElevation = 10.dp
     ) {
         Box(
             Modifier
@@ -408,17 +403,27 @@ private fun HeroCard(
                 .clip(shape)
                 .background(glassBrush())
         ) {
-            // Single full-card tint layer keeps the background aligned to the card shape.
+            // Full-card background that always follows the card bounds.
             Box(
                 Modifier
                     .matchParentSize()
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                accent.copy(alpha = 0.16f),
-                                accent.copy(alpha = 0.05f),
+                                accent.copy(alpha = 0.14f),
+                                accent.copy(alpha = 0.04f),
                                 Color.Transparent
                             )
+                        )
+                    )
+            )
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .size(220.dp)
+                    .background(
+                        Brush.radialGradient(
+                            colors = listOf(accent.copy(alpha = 0.22f), Color.Transparent)
                         )
                     )
             )
@@ -434,20 +439,28 @@ private fun HeroCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.Top
                 ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            "NEXT TOKEN",
-                            style = MaterialTheme.typography.labelSmall,
-                            letterSpacing = 1.4.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                Modifier
+                                    .size(8.dp)
+                                    .background(accent, CircleShape)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                "NEXT TOKEN",
+                                style = MaterialTheme.typography.labelSmall,
+                                letterSpacing = 1.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                         Text(
                             date.format(Prefs.dateFormatter).uppercase(),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onBackground,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
@@ -455,105 +468,132 @@ private fun HeroCard(
                     StatusPill(label = pill, color = accent)
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        headlineLabel.uppercase(),
-                        style = MaterialTheme.typography.labelMedium,
-                        letterSpacing = 1.2.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = accent
-                    )
-                    Text(
-                        headline,
-                        style = MaterialTheme.typography.displaySmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = when {
-                                headline.length > 10 -> 36.sp
-                                headline.length > 7 -> 42.sp
-                                else -> 50.sp
-                            },
-                            lineHeight = when {
-                                headline.length > 10 -> 40.sp
-                                headline.length > 7 -> 46.sp
-                                else -> 54.sp
-                            },
-                            letterSpacing = (-0.5).sp
-                        ),
-                        color = MaterialTheme.colorScheme.onBackground,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        supporting,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        lineHeight = 20.sp
-                    )
-                }
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            headlineLabel.uppercase(),
+                            style = MaterialTheme.typography.labelMedium,
+                            letterSpacing = 1.2.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = accent
+                        )
+                        Text(
+                            headline,
+                            style = MaterialTheme.typography.displaySmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontSize = when {
+                                    headline.length > 10 -> 34.sp
+                                    headline.length > 7 -> 42.sp
+                                    else -> 52.sp
+                                },
+                                lineHeight = when {
+                                    headline.length > 10 -> 38.sp
+                                    headline.length > 7 -> 46.sp
+                                    else -> 56.sp
+                                },
+                                letterSpacing = (-0.8).sp
+                            ),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            supporting,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            lineHeight = 20.sp
+                        )
+                    }
 
-                if (tokenNumber != null || vehicle != null || amount != null || progress != null) {
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = Color.White.copy(alpha = 0.24f),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.42f))
-                    ) {
-                        Column(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                    if (progress != null) {
+                        Surface(
+                            shape = RoundedCornerShape(24.dp),
+                            color = Color.White.copy(alpha = 0.22f),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.40f))
                         ) {
-                            if (tokenNumber != null || vehicle != null || amount != null) {
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    tokenNumber?.let { InfoChip("Token $it", icon = Icons.Filled.Star) }
-                                    vehicle?.let { InfoChip(it, icon = Icons.Filled.Place) }
-                                    amount?.let { InfoChip("Rs $it", icon = Icons.Filled.CheckCircle) }
-                                }
+                            Box(Modifier.padding(10.dp), contentAlignment = Alignment.Center) {
+                                ProgressRing(
+                                    progress = progress,
+                                    color = accent,
+                                    modifier = Modifier.size(96.dp)
+                                )
                             }
-
-                            if (progress != null) {
-                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Row(
-                                        Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            "Window progress",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.Medium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        Text(
-                                            "${(animatedProgress * 100).toInt().coerceIn(0, 100)}%",
-                                            style = MaterialTheme.typography.labelMedium.copy(
-                                                fontFamily = FontFamily.Monospace
-                                            ),
-                                            fontWeight = FontWeight.Bold,
-                                            color = accent
-                                        )
-                                    }
-                                    NeonProgressBar(progress = animatedProgress, height = 7.dp)
-                                }
+                        }
+                    } else {
+                        Surface(
+                            shape = RoundedCornerShape(24.dp),
+                            color = accent.copy(alpha = 0.10f),
+                            border = BorderStroke(1.dp, accent.copy(alpha = 0.22f))
+                        ) {
+                            Column(
+                                Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text(
+                                    when {
+                                        daysToDate > 0 -> daysToDate.toString()
+                                        daysToDate == 0L -> "0"
+                                        else -> "!"
+                                    },
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = accent
+                                )
+                                Text(
+                                    when {
+                                        daysToDate == 1L -> "DAY LEFT"
+                                        daysToDate > 1L -> "DAYS LEFT"
+                                        daysToDate == 0L -> "TODAY"
+                                        else -> "PAST DUE"
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    letterSpacing = 0.8.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    PulseDot(color = accent)
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        sendLine,
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                if (tokenNumber != null || vehicle != null || amount != null) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        tokenNumber?.let { InfoChip("Token $it", icon = Icons.Filled.Star) }
+                        vehicle?.let { InfoChip(it, icon = Icons.Filled.Place) }
+                        amount?.let { InfoChip("Rs $it", icon = Icons.Filled.CheckCircle) }
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color.White.copy(alpha = 0.20f),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.34f))
+                ) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        PulseDot(color = accent)
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            sendLine,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -583,13 +623,13 @@ private fun HeroCard(
 
 @Composable
 private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
-    val shape = RoundedCornerShape(28.dp)
+    val shape = RoundedCornerShape(30.dp)
     Surface(
         modifier = Modifier.fillMaxWidth().animateContentSize(),
         shape = shape,
         color = Color.Transparent,
         border = BorderStroke(1.dp, TokPalette.GlassEdge),
-        shadowElevation = 8.dp
+        shadowElevation = 10.dp
     ) {
         Box(
             Modifier
@@ -604,9 +644,19 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                         Brush.verticalGradient(
                             listOf(
                                 TokPalette.Cyan.copy(alpha = 0.16f),
-                                TokPalette.Cyan.copy(alpha = 0.05f),
+                                TokPalette.Teal.copy(alpha = 0.05f),
                                 Color.Transparent
                             )
+                        )
+                    )
+            )
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .size(200.dp)
+                    .background(
+                        Brush.radialGradient(
+                            colors = listOf(TokPalette.Cyan.copy(alpha = 0.20f), Color.Transparent)
                         )
                     )
             )
@@ -617,32 +667,25 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier
-                            .size(52.dp)
-                            .clip(RoundedCornerShape(18.dp))
-                            .background(
-                                Brush.linearGradient(
-                                    listOf(
-                                        TokPalette.Cyan.copy(alpha = 0.20f),
-                                        TokPalette.Teal.copy(alpha = 0.10f)
-                                    )
-                                )
-                            ),
-                        contentAlignment = Alignment.Center
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = TokPalette.Cyan.copy(alpha = 0.12f),
+                        border = BorderStroke(1.dp, TokPalette.Cyan.copy(alpha = 0.20f))
                     ) {
-                        Image(
-                            painter = painterResource(R.drawable.ic_logo_mark),
-                            contentDescription = null,
-                            modifier = Modifier.size(38.dp)
-                        )
+                        Box(Modifier.padding(12.dp), contentAlignment = Alignment.Center) {
+                            Image(
+                                painter = painterResource(R.drawable.ic_logo_mark),
+                                contentDescription = null,
+                                modifier = Modifier.size(40.dp)
+                            )
+                        }
                     }
                     Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             "NO TOKEN YET",
                             style = MaterialTheme.typography.labelSmall,
-                            letterSpacing = 1.3.sp,
+                            letterSpacing = 1.4.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = TokPalette.Cyan
                         )
@@ -656,7 +699,7 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                 }
 
                 Text(
-                    "When the 9771 token SMS arrives, TOK//9771 reads the date, expiry time, token number and vehicle, then schedules reminders and the automatic TOK send.",
+                    "When the 9771 SMS arrives, TOK//9771 reads the date, expiry time, token number and vehicle, then schedules reminders and the automatic TOK send.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 21.sp

@@ -1,6 +1,6 @@
 {
-  "versionCode": 21,
-  "versionName": "1.20",
-  "apkUrl": "tok9771-1.20.apk",
-  "notes": "Main Home card redesigned: cleaner layout with clear date/status header, readable headline, a single details/progress panel, and a full-card background tint that stays aligned to the rounded card. Smoother spacing and actions. SMS 9771 token automation is unchanged."
+  "versionCode": 22,
+  "versionName": "1.21",
+  "apkUrl": "tok9771-1.21.apk",
+  "notes": "Main Home card redesigned to be clearer and more interesting: bold date header, status pill, headline, a circular progress ring (or days-left badge), token/vehicle/amount chips, and a clean send-status strip. Full-card background tint stays perfectly aligned to the rounded card. SMS 9771 token automation is unchanged."
 }
