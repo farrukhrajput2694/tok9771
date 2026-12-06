@@ -140,7 +140,7 @@ fun OnboardingScreen(
                     letterSpacing = 0.2.sp
                 )
                 Text(
-                    "Fuel relief autopilot",
+                    "Automatic fuel token assistant",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

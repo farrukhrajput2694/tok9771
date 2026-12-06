@@ -6,74 +6,57 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Soft outer glow of the hex frame (kept inside the adaptive-icon safe zone) -->
+    <!-- Soft glow behind the badge -->
     <path
-        android:pathData="M54,22 L82,38 L82,70 L54,86 L26,70 L26,38 Z"
-        android:strokeColor="#2E00E5FF"
-        android:strokeWidth="7"
-        android:fillColor="#00000000" />
+        android:pathData="M54,54 m-28,0 a28,28 0 1,0 56,0 a28,28 0 1,0 -56,0"
+        android:fillColor="#3D45CFE0" />
 
-    <!-- Glass hex frame -->
+    <!-- Main circular badge -->
     <path
-        android:pathData="M54,24 L80,39 L80,69 L54,84 L28,69 L28,39 Z"
-        android:strokeColor="#E600E5FF"
-        android:strokeWidth="2"
-        android:fillColor="#E6070D17" />
-
-    <!-- Inner top edge highlight -->
-    <path
-        android:pathData="M28,39 L54,24 L80,39"
-        android:strokeColor="#9900FFA3"
-        android:strokeWidth="1.4"
-        android:fillColor="#00000000" />
-
-    <!-- Neon T crossbar -->
-    <path android:pathData="M36,40 h36 v8 h-36 z">
+        android:pathData="M54,54 m-24,0 a24,24 0 1,0 48,0 a24,24 0 1,0 -48,0">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:startX="36"
-                android:startY="40"
-                android:endX="72"
-                android:endY="48"
+                android:startX="34"
+                android:startY="32"
+                android:endX="76"
+                android:endY="78"
                 android:type="linear">
-                <item android:offset="0" android:color="#FF00E5FF" />
-                <item android:offset="0.55" android:color="#FF8BF3FF" />
-                <item android:offset="1" android:color="#FF8A5CFF" />
+                <item android:offset="0" android:color="#FF1FC8DA" />
+                <item android:offset="1" android:color="#FF0C8FA3" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Neon T stem -->
-    <path android:pathData="M50.2,48 h7.6 v29 h-7.6 z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:startX="54"
-                android:startY="48"
-                android:endX="54"
-                android:endY="77"
-                android:type="linear">
-                <item android:offset="0" android:color="#FF8A5CFF" />
-                <item android:offset="1" android:color="#FF00FFA3" />
-            </gradient>
-        </aapt:attr>
-    </path>
-
-    <!-- Base underline -->
+    <!-- Inner highlight ring -->
     <path
-        android:pathData="M43,78.6 h22 v2.2 h-22 z"
-        android:fillColor="#B300FFA3" />
+        android:pathData="M54,54 m-21.5,0 a21.5,21.5 0 1,0 43,0 a21.5,21.5 0 1,0 -43,0"
+        android:strokeColor="#59FFFFFF"
+        android:strokeWidth="1.2"
+        android:fillColor="#00000000" />
 
-    <!-- Orbit arc + sparks -->
+    <!-- Top gloss -->
     <path
-        android:pathData="M84,52 a9,9 0 0 1 -4.8,8"
-        android:strokeColor="#CC00FFA3"
+        android:pathData="M36,44 C40,35 47,32 54,32 C61,32 68,35 72,44 C66,41 60,39.5 54,39.5 C48,39.5 42,41 36,44 Z"
+        android:fillColor="#33FFFFFF" />
+
+    <!-- Stylized T (token) -->
+    <path
+        android:pathData="M42,43.5 L66,43.5 L66,49.5 L57.2,49.5 L57.2,69 L50.8,69 L50.8,49.5 L42,49.5 Z"
+        android:fillColor="#FFFFFFFF" />
+
+    <!-- Small signal spark (top-right) -->
+    <path
+        android:pathData="M71,37 m-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0"
+        android:fillColor="#FFFFFFFF" />
+    <path
+        android:pathData="M71,37 m-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0"
+        android:fillColor="#FF34D8A6" />
+
+    <!-- Subtle base accent -->
+    <path
+        android:pathData="M47,72.5 L61,72.5"
+        android:strokeColor="#80FFFFFF"
         android:strokeWidth="2"
         android:strokeLineCap="round"
         android:fillColor="#00000000" />
-    <path
-        android:pathData="M84,42 a1.8,1.8 0 1,0 0,3.6 a1.8,1.8 0 1,0 0,-3.6"
-        android:fillColor="#FF8A5CFF" />
-    <path
-        android:pathData="M24,58 a1.6,1.6 0 1,0 0,3.2 a1.6,1.6 0 1,0 0,-3.2"
-        android:fillColor="#FF00E5FF" />
 </vector>

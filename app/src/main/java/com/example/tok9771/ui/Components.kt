@@ -463,7 +463,7 @@ private fun BrandWordmark(
 fun BrandBar(
     armed: Boolean,
     modifier: Modifier = Modifier,
-    version: String = "2.0"
+    version: String = "2.1"
 ) {
     Column(
         modifier
@@ -482,31 +482,11 @@ fun BrandBar(
                         .size(58.dp)
                         .background(haloBrush(TokPalette.Cyan), CircleShape)
                 )
-                Box(
-                    Modifier
-                        .size(46.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(brandBrush())
-                        .padding(1.dp)
-                ) {
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(15.dp))
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(Color(0xFF122B3D), Color(0xFF071722))
-                                )
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Image(
-                            painter = painterResource(R.drawable.ic_logo_mark),
-                            contentDescription = "TOK 9771 logo",
-                            modifier = Modifier.size(36.dp)
-                        )
-                    }
-                }
+                Image(
+                    painter = painterResource(R.drawable.ic_logo_mark),
+                    contentDescription = "TOK 9771 logo",
+                    modifier = Modifier.size(48.dp)
+                )
             }
             Spacer(Modifier.width(12.dp))
             Column(
@@ -514,9 +494,9 @@ fun BrandBar(
                 verticalArrangement = Arrangement.spacedBy(1.dp)
             ) {
                 Text(
-                    "FUEL RELIEF AUTOPILOT",
+                    "AUTOMATIC FUEL TOKEN ASSISTANT",
                     style = MaterialTheme.typography.labelSmall,
-                    letterSpacing = 1.4.sp,
+                    letterSpacing = 1.2.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = TokPalette.InkSoft,
                     maxLines = 1,

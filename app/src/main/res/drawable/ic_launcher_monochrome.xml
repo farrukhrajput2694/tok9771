@@ -4,25 +4,14 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-
+    <!-- Monochrome badge for themed icons -->
     <path
-        android:pathData="M54,24 L80,39 L80,69 L54,84 L28,69 L28,39 Z"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="3"
-        android:fillColor="#00000000" />
-    <path
-        android:pathData="M36,40 h36 v8 h-36 z"
+        android:pathData="M54,54 m-24,0 a24,24 0 1,0 48,0 a24,24 0 1,0 -48,0"
         android:fillColor="#FFFFFFFF" />
     <path
-        android:pathData="M50.2,48 h7.6 v29 h-7.6 z"
-        android:fillColor="#FFFFFFFF" />
+        android:pathData="M42,43.5 L66,43.5 L66,49.5 L57.2,49.5 L57.2,69 L50.8,69 L50.8,49.5 L42,49.5 Z"
+        android:fillColor="#FF000000" />
     <path
-        android:pathData="M43,78.6 h22 v2.2 h-22 z"
+        android:pathData="M71,37 m-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0"
         android:fillColor="#FFFFFFFF" />
-    <path
-        android:pathData="M84,52 a9,9 0 0 1 -4.8,8"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2.4"
-        android:strokeLineCap="round"
-        android:fillColor="#00000000" />
 </vector>

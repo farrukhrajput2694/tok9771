@@ -1,6 +1,6 @@
 {
-  "versionCode": 25,
-  "versionName": "2.0",
-  "apkUrl": "tok9771-2.0.apk",
-  "notes": "TOK//9771 2.0: redesigned main Home card with a bold focal layout, animated glow, and buttery-smooth spring transitions across tabs and progress. Auto time sync remains: when a 9771 token SMS arrives/scans, the app follows its expiry time to set send/reminders automatically. SMS 9771 automation unchanged."
+  "versionCode": 26,
+  "versionName": "2.1",
+  "apkUrl": "tok9771-2.1.apk",
+  "notes": "New TOK 9771 brand: refreshed launcher icon and in-app logo plus a cleaner name/tagline. Keeps the 2.0 smooth redesigned main card and automatic time sync from the 9771 token SMS. SMS automation unchanged."
 }
