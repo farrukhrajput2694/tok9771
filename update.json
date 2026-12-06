@@ -1,6 +1,6 @@
 {
-  "versionCode": 26,
-  "versionName": "2.1",
-  "apkUrl": "tok9771-2.1.apk",
-  "notes": "New TOK 9771 brand: refreshed launcher icon and in-app logo plus a cleaner name/tagline. Keeps the 2.0 smooth redesigned main card and automatic time sync from the 9771 token SMS. SMS automation unchanged."
+  "versionCode": 27,
+  "versionName": "2.2",
+  "apkUrl": "tok9771-2.2.apk",
+  "notes": "Performance/smoothness pass: removed constant per-second recomposition and heavy animated backdrop, and moved inbox scan off the main thread for buttery-smooth scrolling. Keeps 2.1 branding, 2.0 card redesign, and automatic time sync from the 9771 token SMS. SMS automation unchanged."
 }

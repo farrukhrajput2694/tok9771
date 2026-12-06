@@ -12,8 +12,8 @@ android {
         applicationId = "com.example.tok9771"
         minSdk = 26
         targetSdk = 35
-        versionCode = 26
-        versionName = "2.1"
+        versionCode = 27
+        versionName = "2.2"
     }
 
     // CI passes TOK_KEYSTORE_PATH so published APKs are signed with the same key as

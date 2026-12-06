@@ -124,13 +124,8 @@ fun HomeScreen(
     val sentForDate = date != null && Prefs.isAlreadySentFor(context, date)
     val logs = remember(tick) { Prefs.getLogs(context) }
 
-    var now by remember { mutableStateOf(LocalDateTime.now()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = LocalDateTime.now()
-            delay(1_000)
-        }
-    }
+    // Update on refresh/tick (not every second) to avoid constant recomposition/jank.
+    val now = remember(tick) { LocalDateTime.now() }
 
     var confirmSend by remember { mutableStateOf(false) }
     val today = now.toLocalDate()
@@ -158,67 +153,54 @@ fun HomeScreen(
             if (!batteryOk) add("Background activity")
         }
     }
+    var scanning by remember { mutableStateOf(false) }
 
     fun scanInbox() {
+        if (scanning) return
         if (!SmsInbox.hasReadPermission(context)) {
             Prefs.addLog(context, "Inbox scan failed: Read SMS permission is not granted")
             scope.launch {
-                snackbar.showSnackbar("Read SMS permission is missing Â· grant it in Settings.")
+                snackbar.showSnackbar("Read SMS permission is missing - grant it in Settings.")
             }
             return
         }
-
-        val scan = SmsInbox.scan(context)
-        val recent = scan.messages
-        if (recent.isEmpty()) {
-            if (scan.error != null) {
-                Prefs.addLog(context, "Inbox scan could not read SMS: ${scan.error}")
-                scope.launch {
+        scanning = true
+        scope.launch {
+            val scan = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                SmsInbox.scan(context)
+            }
+            val recent = scan.messages
+            if (recent.isEmpty()) {
+                if (scan.error != null) {
+                    Prefs.addLog(context, "Inbox scan could not read SMS: ${scan.error}")
                     snackbar.showSnackbar("Could not read SMS: ${scan.error}. See Activity log.")
+                } else {
+                    Prefs.addLog(context, "Inbox scan found no SMS messages")
+                    snackbar.showSnackbar("No SMS messages found in the inbox.")
                 }
-            } else {
-                Prefs.addLog(context, "Inbox scan found no SMS messages")
-                scope.launch { snackbar.showSnackbar("No SMS messages found in the inbox.") }
+                scanning = false
+                return@launch
             }
-            return
-        }
 
-        val match = TokenSmsMatcher.findNewestToken(recent)
-        if (match != null) {
-            Prefs.saveTokenDate(context, match.details, match.record.body, match.record.timestampMillis)
-            Scheduler.reschedule(context)
-            onRefresh()
-            val source = if (match.fromKnownSender) {
-                ""
+            val match = TokenSmsMatcher.findNewestToken(recent)
+            if (match != null) {
+                Prefs.saveTokenDate(context, match.details, match.record.body, match.record.timestampMillis)
+                Scheduler.reschedule(context)
+                onRefresh()
+                val senderLabel = match.record.sender ?: "unknown"
+                val source = if (match.fromKnownSender) "" else " (sender $senderLabel)"
+                Prefs.addLog(context, "Inbox scan saved token for ${match.details.date.format(Prefs.dateFormatter)}$source")
             } else {
-                " (sender ${match.record.sender ?: "unknown"})"
-            }
-            Prefs.addLog(
-                context,
-                "Inbox scan saved token for ${match.details.date.format(Prefs.dateFormatter)}$source"
-            )
-            scope.launch {
-                snackbar.showSnackbar("Found token for ${match.details.date.format(Prefs.dateFormatter)}")
-            }
-        } else {
-            val recent9771 = recent.firstOrNull { SenderFilter.is9771(it.sender) }
-            if (recent9771 != null) {
-                Prefs.addLog(
-                    context,
-                    "Inbox scan: 9771 SMS has no token date: ${recent9771.body.take(160)}"
-                )
-                scope.launch {
+                val recent9771 = recent.firstOrNull { SenderFilter.is9771(it.sender) }
+                if (recent9771 != null) {
+                    Prefs.addLog(context, "Inbox scan: 9771 SMS has no token date: ${recent9771.body.take(160)}")
                     snackbar.showSnackbar("9771 SMS found but no token date. See Activity log.")
-                }
-            } else {
-                Prefs.addLog(
-                    context,
-                    "Inbox scan: no 9771 token SMS. Recent: ${TokenSmsMatcher.describeRecent(recent)}"
-                )
-                scope.launch {
+                } else {
+                    Prefs.addLog(context, "Inbox scan: no 9771 token SMS. Recent: ${TokenSmsMatcher.describeRecent(recent)}")
                     snackbar.showSnackbar("No 9771 token SMS found. See Activity log.")
                 }
             }
+            scanning = false
         }
     }
 
@@ -384,6 +366,7 @@ private fun HeroCard(
     sendLine: String,
     onSendNow: () -> Unit,
     onScan: () -> Unit,
+    scanning: Boolean = false,
     onChangeDate: () -> Unit
 ) {
     val accent = when {
@@ -393,25 +376,7 @@ private fun HeroCard(
         else -> TokPalette.Cyan
     }
     val shape = RoundedCornerShape(32.dp)
-    val pulse = rememberInfiniteTransition(label = "hero-pulse")
-    val glowShift by pulse.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(5200, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "hero-glow"
-    )
-    val glowAlpha by pulse.animateFloat(
-        initialValue = 0.14f,
-        targetValue = 0.26f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2600, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "hero-glow-alpha"
-    )
+
 
     Surface(
         modifier = Modifier
@@ -463,14 +428,14 @@ private fun HeroCard(
                     .size(260.dp)
                     .background(
                         Brush.radialGradient(
-                            colors = listOf(accent.copy(alpha = glowAlpha), Color.Transparent)
+                            colors = listOf(accent.copy(alpha = 0.20f), Color.Transparent)
                         )
                     )
             )
             Box(
                 Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = (18 + (glowShift * 10)).dp, bottom = 8.dp)
+                    .padding(start = 22.dp, bottom = 8.dp)
                     .size(170.dp)
                     .background(
                         Brush.radialGradient(
@@ -661,7 +626,7 @@ private fun HeroCard(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         GlassButton(
-                            text = "Scan inbox",
+                            text = if (scanning) "Scanning..." else "Scan inbox",
                             onClick = onScan,
                             modifier = Modifier.weight(1f),
                             icon = Icons.Filled.Refresh
@@ -680,18 +645,9 @@ private fun HeroCard(
 }
 
 @Composable
-private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
+private fun EmptyHeroCard(onScan: () -> Unit, scanning: Boolean = false, onSetDate: () -> Unit) {
     val shape = RoundedCornerShape(32.dp)
-    val pulse = rememberInfiniteTransition(label = "empty-pulse")
-    val glowAlpha by pulse.animateFloat(
-        initialValue = 0.12f,
-        targetValue = 0.24f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2600, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "empty-glow"
-    )
+
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -736,7 +692,7 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                     .size(220.dp)
                     .background(
                         Brush.radialGradient(
-                            colors = listOf(TokPalette.Cyan.copy(alpha = glowAlpha), Color.Transparent)
+                            colors = listOf(TokPalette.Cyan.copy(alpha = 0.20f), Color.Transparent)
                         )
                     )
             )
@@ -786,7 +742,7 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                 )
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    GradientButton("Scan inbox", onClick = onScan)
+                    GradientButton(if (scanning) "Scanning inbox..." else "Scan inbox", onClick = onScan)
                     GlassButton(
                         text = "Set date manually",
                         onClick = onSetDate,

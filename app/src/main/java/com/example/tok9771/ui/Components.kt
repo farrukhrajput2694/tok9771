@@ -160,16 +160,8 @@ fun StatusPill(
  */
 @Composable
 fun FuturisticBackground(content: @Composable () -> Unit) {
-    val transition = rememberInfiniteTransition(label = "backdrop")
-    val drift by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(26_000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "backdrop-drift"
-    )
+    // Static composition (no infinite animation) for smooth scrolling/perf.
+    val drift = 0.35f
     Box(
         Modifier
             .fillMaxSize()
@@ -463,7 +455,7 @@ private fun BrandWordmark(
 fun BrandBar(
     armed: Boolean,
     modifier: Modifier = Modifier,
-    version: String = "2.1"
+    version: String = "2.2"
 ) {
     Column(
         modifier
