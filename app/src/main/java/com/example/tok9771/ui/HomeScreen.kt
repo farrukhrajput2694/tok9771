@@ -391,45 +391,34 @@ private fun HeroCard(
         animationSpec = spring(stiffness = Spring.StiffnessLow),
         label = "token-progress"
     )
-    val accentSoft by animateColorAsState(accent.copy(alpha = 0.20f), label = "accent-soft")
-    val cardShape = RoundedCornerShape(30.dp)
+    val shape = RoundedCornerShape(28.dp)
 
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)),
-        shape = cardShape,
+        shape = shape,
         color = Color.Transparent,
         border = BorderStroke(1.dp, TokPalette.GlassEdge),
-        shadowElevation = 10.dp
+        shadowElevation = 8.dp
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .clip(cardShape)
+                .clip(shape)
                 .background(glassBrush())
         ) {
-            // Full-card background layers (no fixed height) so the tint always matches the card.
+            // Single full-card tint layer keeps the background aligned to the card shape.
             Box(
                 Modifier
                     .matchParentSize()
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                accentSoft,
-                                accent.copy(alpha = 0.06f),
+                                accent.copy(alpha = 0.16f),
+                                accent.copy(alpha = 0.05f),
                                 Color.Transparent
                             )
-                        )
-                    )
-            )
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(accent.copy(alpha = 0.16f), Color.Transparent),
-                            radius = 900f
                         )
                     )
             )
@@ -437,44 +426,40 @@ private fun HeroCard(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 Row(
                     Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.Top
                 ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            "NEXT TOKEN WINDOW",
+                            "NEXT TOKEN",
                             style = MaterialTheme.typography.labelSmall,
-                            letterSpacing = 1.3.sp,
+                            letterSpacing = 1.4.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
                             date.format(Prefs.dateFormatter).uppercase(),
-                            style = MaterialTheme.typography.titleSmall,
-                            letterSpacing = 0.6.sp,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = accent,
+                            color = MaterialTheme.colorScheme.onBackground,
                             maxLines = 1,
-                            softWrap = false,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+                    Spacer(Modifier.width(12.dp))
                     StatusPill(label = pill, color = accent)
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         headlineLabel.uppercase(),
                         style = MaterialTheme.typography.labelMedium,
-                        letterSpacing = 1.4.sp,
+                        letterSpacing = 1.2.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = accent
                     )
@@ -483,16 +468,16 @@ private fun HeroCard(
                         style = MaterialTheme.typography.displaySmall.copy(
                             fontWeight = FontWeight.Bold,
                             fontSize = when {
-                                headline.length > 10 -> 34.sp
-                                headline.length > 7 -> 40.sp
-                                else -> 48.sp
+                                headline.length > 10 -> 36.sp
+                                headline.length > 7 -> 42.sp
+                                else -> 50.sp
                             },
                             lineHeight = when {
-                                headline.length > 10 -> 38.sp
-                                headline.length > 7 -> 44.sp
-                                else -> 52.sp
+                                headline.length > 10 -> 40.sp
+                                headline.length > 7 -> 46.sp
+                                else -> 54.sp
                             },
-                            letterSpacing = (-0.8).sp
+                            letterSpacing = (-0.5).sp
                         ),
                         color = MaterialTheme.colorScheme.onBackground,
                         maxLines = 2,
@@ -506,51 +491,54 @@ private fun HeroCard(
                     )
                 }
 
-                if (tokenNumber != null || vehicle != null || amount != null) {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        tokenNumber?.let { InfoChip("Token $it", icon = Icons.Filled.Star) }
-                        vehicle?.let { InfoChip(it, icon = Icons.Filled.Place) }
-                        amount?.let { InfoChip("Rs $it", icon = Icons.Filled.CheckCircle) }
-                    }
-                }
-
-                if (progress != null) {
+                if (tokenNumber != null || vehicle != null || amount != null || progress != null) {
                     Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = Color.White.copy(alpha = 0.28f),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.45f))
+                        shape = RoundedCornerShape(20.dp),
+                        color = Color.White.copy(alpha = 0.24f),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.42f))
                     ) {
                         Column(
                             Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    "WINDOW PROGRESS",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    letterSpacing = 1.1.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    "${(animatedProgress * 100).toInt().coerceIn(0, 100)}%",
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontFamily = FontFamily.Monospace
-                                    ),
-                                    fontWeight = FontWeight.Bold,
-                                    color = accent
-                                )
+                            if (tokenNumber != null || vehicle != null || amount != null) {
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    tokenNumber?.let { InfoChip("Token $it", icon = Icons.Filled.Star) }
+                                    vehicle?.let { InfoChip(it, icon = Icons.Filled.Place) }
+                                    amount?.let { InfoChip("Rs $it", icon = Icons.Filled.CheckCircle) }
+                                }
                             }
-                            NeonProgressBar(progress = animatedProgress, height = 8.dp)
+
+                            if (progress != null) {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Row(
+                                        Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            "Window progress",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Medium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Text(
+                                            "${(animatedProgress * 100).toInt().coerceIn(0, 100)}%",
+                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                fontFamily = FontFamily.Monospace
+                                            ),
+                                            fontWeight = FontWeight.Bold,
+                                            color = accent
+                                        )
+                                    }
+                                    NeonProgressBar(progress = animatedProgress, height = 7.dp)
+                                }
+                            }
                         }
                     }
                 }
@@ -568,24 +556,25 @@ private fun HeroCard(
                     )
                 }
 
-                GradientButton("Send TOK now", onClick = onSendNow)
-
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    GlassButton(
-                        text = "Scan inbox",
-                        onClick = onScan,
-                        modifier = Modifier.weight(1f),
-                        icon = Icons.Filled.Refresh
-                    )
-                    GlassButton(
-                        text = "Change date",
-                        onClick = onChangeDate,
-                        modifier = Modifier.weight(1f),
-                        icon = Icons.Filled.DateRange
-                    )
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    GradientButton("Send TOK now", onClick = onSendNow)
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        GlassButton(
+                            text = "Scan inbox",
+                            onClick = onScan,
+                            modifier = Modifier.weight(1f),
+                            icon = Icons.Filled.Refresh
+                        )
+                        GlassButton(
+                            text = "Change date",
+                            onClick = onChangeDate,
+                            modifier = Modifier.weight(1f),
+                            icon = Icons.Filled.DateRange
+                        )
+                    }
                 }
             }
         }
@@ -594,18 +583,18 @@ private fun HeroCard(
 
 @Composable
 private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
-    val cardShape = RoundedCornerShape(30.dp)
+    val shape = RoundedCornerShape(28.dp)
     Surface(
         modifier = Modifier.fillMaxWidth().animateContentSize(),
-        shape = cardShape,
+        shape = shape,
         color = Color.Transparent,
         border = BorderStroke(1.dp, TokPalette.GlassEdge),
-        shadowElevation = 10.dp
+        shadowElevation = 8.dp
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .clip(cardShape)
+                .clip(shape)
                 .background(glassBrush())
         ) {
             Box(
@@ -614,8 +603,8 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                TokPalette.Cyan.copy(alpha = 0.20f),
-                                TokPalette.Cyan.copy(alpha = 0.06f),
+                                TokPalette.Cyan.copy(alpha = 0.16f),
+                                TokPalette.Cyan.copy(alpha = 0.05f),
                                 Color.Transparent
                             )
                         )
@@ -625,7 +614,7 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                 Modifier
                     .fillMaxWidth()
                     .padding(22.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
@@ -635,8 +624,8 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                             .background(
                                 Brush.linearGradient(
                                     listOf(
-                                        TokPalette.Cyan.copy(alpha = 0.22f),
-                                        TokPalette.Teal.copy(alpha = 0.12f)
+                                        TokPalette.Cyan.copy(alpha = 0.20f),
+                                        TokPalette.Teal.copy(alpha = 0.10f)
                                     )
                                 )
                             ),
@@ -651,14 +640,14 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            "WAITING FOR TOKEN",
+                            "NO TOKEN YET",
                             style = MaterialTheme.typography.labelSmall,
                             letterSpacing = 1.3.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = TokPalette.Cyan
                         )
                         Text(
-                            "No token saved yet",
+                            "Waiting for your 9771 token",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onBackground
@@ -667,19 +656,21 @@ private fun EmptyHeroCard(onScan: () -> Unit, onSetDate: () -> Unit) {
                 }
 
                 Text(
-                    "When the 9771 token message arrives, the app reads the date, expiry time, token number and vehicle number, then arms reminders and the automatic TOK send.",
+                    "When the 9771 token SMS arrives, TOK//9771 reads the date, expiry time, token number and vehicle, then schedules reminders and the automatic TOK send.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 21.sp
                 )
 
-                GradientButton("Scan inbox", onClick = onScan)
-                GlassButton(
-                    text = "Set date manually",
-                    onClick = onSetDate,
-                    modifier = Modifier.fillMaxWidth(),
-                    icon = Icons.Filled.DateRange
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    GradientButton("Scan inbox", onClick = onScan)
+                    GlassButton(
+                        text = "Set date manually",
+                        onClick = onSetDate,
+                        modifier = Modifier.fillMaxWidth(),
+                        icon = Icons.Filled.DateRange
+                    )
+                }
             }
         }
     }

@@ -1,6 +1,6 @@
 {
-  "versionCode": 20,
-  "versionName": "1.19",
-  "apkUrl": "tok9771-1.19.apk",
-  "notes": "Hero card fully redesigned: cleaner hierarchy (status/date header, bold headline, readable details, and a compact progress panel), smoother animations, and a full-card background that always fills the rounded card. Also smoother layout transitions across the card. SMS 9771 token automation is unchanged."
+  "versionCode": 21,
+  "versionName": "1.20",
+  "apkUrl": "tok9771-1.20.apk",
+  "notes": "Main Home card redesigned: cleaner layout with clear date/status header, readable headline, a single details/progress panel, and a full-card background tint that stays aligned to the rounded card. Smoother spacing and actions. SMS 9771 token automation is unchanged."
 }
