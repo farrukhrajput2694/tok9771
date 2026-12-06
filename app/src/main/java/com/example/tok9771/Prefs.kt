@@ -73,6 +73,8 @@ object Prefs {
             .putLong(KEY_RECEIVED, receivedAtMillis)
         if (details.expiryMinute != null) {
             editor.putInt(KEY_EXPIRY_MINUTE, details.expiryMinute)
+            // A real token SMS carries the authoritative expiry time, so always follow it.
+            editor.putBoolean(KEY_FOLLOW_EXPIRY, true)
         } else {
             editor.remove(KEY_EXPIRY_MINUTE)
         }
@@ -86,7 +88,7 @@ object Prefs {
         editor.apply()
 
         val expiryText = details.expiryMinute
-            ?.let { ", valid until ${Scheduler.formatMinute(it)}" }
+            ?.let { ", valid until ${Scheduler.formatMinute(it)} (auto time set)" }
             .orEmpty()
         addLog(context, "SMS from 9771 saved next token date: ${details.date.format(dateFormatter)}$expiryText")
     }

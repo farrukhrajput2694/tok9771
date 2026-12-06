@@ -73,9 +73,17 @@ class SmsReceiver : BroadcastReceiver() {
             val date = details.date
             Prefs.saveTokenDate(context, details, body, receivedAt)
             Scheduler.reschedule(context)
-            val expiryText = details.expiryMinute
-                ?.let { " It is valid until ${Scheduler.formatMinute(it)}." }
-                .orEmpty()
+            val expiryMinute = details.expiryMinute
+            val expiryText = if (expiryMinute != null) {
+                val sendMinute = SendTiming.sendMinute(
+                    configuredMinute = Prefs.getSendMinute(context),
+                    expiryMinute = expiryMinute,
+                    followSmsTime = true
+                )
+                " Valid until ${Scheduler.formatMinute(expiryMinute)}. Auto-send set for ${Scheduler.formatMinute(sendMinute)}."
+            } else {
+                ""
+            }
             Notifier.show(
                 context,
                 NOTIFY_ID,

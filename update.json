@@ -1,6 +1,6 @@
 {
-  "versionCode": 23,
-  "versionName": "1.22",
-  "apkUrl": "tok9771-1.22.apk",
-  "notes": "Main Home card redesigned: solid full-card background tint (no transparent fade) that fills the entire rounded card edge-to-edge, with a cleaner layout, progress ring/days badge, and polished details. SMS 9771 token automation is unchanged."
+  "versionCode": 24,
+  "versionName": "1.23",
+  "apkUrl": "tok9771-1.23.apk",
+  "notes": "Smoother UI animations and automatic time sync: when a 9771 token SMS arrives (or is scanned from inbox), the app saves its expiry time and automatically sets the send/reminder schedule from that SMS time. Main card also keeps the solid full-card background. SMS 9771 token automation is unchanged."
 }
