@@ -10,10 +10,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -388,60 +385,21 @@ private fun HeroCard(
                 )
             ),
         shape = shape,
-        color = Color.Transparent,
+        color = Color(0xFFF2F8FC),
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.90f)),
-        shadowElevation = 12.dp
+        shadowElevation = 0.dp
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            Color(0xFFF8FCFF),
-                            Color(0xFFEEF7FB),
-                            Color(0xFFE7F2F8)
-                        )
-                    )
-                )
+                .background(Color(0xFFF2F8FC))
         ) {
             // Full-card solid tint (fills entire rounded card, no transparent fade).
             Box(
                 Modifier
                     .matchParentSize()
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                accent.copy(alpha = 0.18f),
-                                accent.copy(alpha = 0.08f),
-                                TokPalette.Ice.copy(alpha = 0.10f),
-                                accent.copy(alpha = 0.12f)
-                            )
-                        )
-                    )
-            )
-            // Soft animated aura, clipped to card.
-            Box(
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .size(260.dp)
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(accent.copy(alpha = 0.20f), Color.Transparent)
-                        )
-                    )
-            )
-            Box(
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = 22.dp, bottom = 8.dp)
-                    .size(170.dp)
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(TokPalette.Cyan.copy(alpha = 0.12f), Color.Transparent)
-                        )
-                    )
+                    .background(accent.copy(alpha = 0.10f))
             )
 
             Column(
@@ -658,43 +616,20 @@ private fun EmptyHeroCard(onScan: () -> Unit, scanning: Boolean = false, onSetDa
                 )
             ),
         shape = shape,
-        color = Color.Transparent,
+        color = Color(0xFFF2F8FC),
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.90f)),
-        shadowElevation = 12.dp
+        shadowElevation = 0.dp
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color(0xFFF8FCFF), Color(0xFFEEF7FB), Color(0xFFE7F2F8))
-                    )
-                )
+                .background(Color(0xFFF2F8FC))
         ) {
             Box(
                 Modifier
                     .matchParentSize()
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                TokPalette.Cyan.copy(alpha = 0.18f),
-                                TokPalette.Teal.copy(alpha = 0.07f),
-                                TokPalette.Ice.copy(alpha = 0.10f),
-                                TokPalette.Cyan.copy(alpha = 0.10f)
-                            )
-                        )
-                    )
-            )
-            Box(
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .size(220.dp)
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(TokPalette.Cyan.copy(alpha = 0.20f), Color.Transparent)
-                        )
-                    )
+                    .background(TokPalette.Cyan.copy(alpha = 0.10f))
             )
             Column(
                 Modifier

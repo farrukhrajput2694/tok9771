@@ -655,33 +655,15 @@ private fun TerminalLine(text: String, color: Color) {
     }
 }
 
-/** Thin animated scan line used while the app talks to the update server. */
+/** Static accent line used while the app talks to the update server (no animation for perf). */
 @Composable
 private fun ScanLine(color: Color) {
-    val transition = rememberInfiniteTransition(label = "scan")
-    val x by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1_400),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "scan-x"
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(2.dp)
+            .background(color.copy(alpha = 0.35f), RoundedCornerShape(1.dp))
     )
-    Canvas(Modifier.fillMaxWidth().height(2.dp)) {
-        val width = size.width * 0.25f
-        val start = (size.width - width) * x
-        drawLine(
-            brush = Brush.horizontalGradient(
-                listOf(Color.Transparent, color, Color.Transparent),
-                startX = start,
-                endX = start + width
-            ),
-            start = Offset(start, size.height / 2f),
-            end = Offset(start + width, size.height / 2f),
-            strokeWidth = size.height
-        )
-    }
 }
 
 private fun relativeTime(millis: Long): String {

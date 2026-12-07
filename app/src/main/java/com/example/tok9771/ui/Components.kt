@@ -6,14 +6,9 @@ import android.content.Context
 import android.content.pm.PackageManager
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -105,25 +100,14 @@ fun PulseDot(
     modifier: Modifier = Modifier,
     size: Dp = 7.dp
 ) {
-    val transition = rememberInfiniteTransition(label = "pulse")
-    val alpha by transition.animateFloat(
-        initialValue = 0.35f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(900),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulse-alpha"
-    )
+    // Static dot (no infinite animation) to avoid constant recomposition/jank.
     Box(
-        modifier
-            .size(size)
-            .background(color.copy(alpha = 0.25f * alpha + 0.15f), CircleShape)
-            .padding(2.dp)
-            .background(color.copy(alpha = alpha), CircleShape)
-    )
+        modifier.size(size).background(color.copy(alpha = 0.25f), CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(Modifier.size((size.value * 0.55f).dp).background(color, CircleShape))
+    }
 }
-
 @Composable
 fun StatusPill(
     label: String,
@@ -154,161 +138,26 @@ fun StatusPill(
 }
 
 /**
- * Bright, hazy canvas inspired by morning mist: a soft blue sky, cyan light
- * bleeding in from the top right, and a cooler deep-blue base behind the nav.
- * Very low contrast so the glass cards and navy text stay crisp.
+ * Light, static background. No Canvas/radial gradients, no infinite animation.
+ * Keeps scrolling smooth on low-end devices.
  */
 @Composable
 fun FuturisticBackground(content: @Composable () -> Unit) {
-    // Static composition (no infinite animation) for smooth scrolling/perf.
-    val drift = 0.35f
     Box(
         Modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    0f to Color(0xFF6E93B0),
-                    0.10f to Color(0xFF86A7C0),
-                    0.30f to Color(0xFFBDD6E7),
-                    0.50f to Color(0xFFDCEBF6),
-                    0.64f to Color(0xFFCFE2EF),
-                    0.82f to Color(0xFF9CB8CD),
-                    1f to Color(0xFF6B8AA3)
+                    0f to Color(0xFFDCEBF6),
+                    0.35f to Color(0xFFCDDCEB),
+                    0.7f to Color(0xFFB7CCDD),
+                    1f to Color(0xFF8EAABC)
                 )
             )
     ) {
-        Canvas(Modifier.fillMaxSize()) {
-            // Luminous mist filling the middle of the canvas.
-            val mistCenter = Offset(
-                size.width * (0.40f + 0.05f * drift),
-                size.height * 0.50f
-            )
-            val mistRadius = size.width * 1.05f
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0xCCF4FBFF), Color(0x66E4F2FB), Color.Transparent),
-                    center = mistCenter,
-                    radius = mistRadius
-                ),
-                radius = mistRadius,
-                center = mistCenter
-            )
-
-            // Milk-white glow in the upper left keeps the header airy.
-            val whiteCenter = Offset(
-                size.width * (0.10f + 0.04f * drift),
-                size.height * 0.04f
-            )
-            val whiteRadius = size.width * 0.92f
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0x99FFFFFF), Color(0x2EFFFFFF), Color.Transparent),
-                    center = whiteCenter,
-                    radius = whiteRadius
-                ),
-                radius = whiteRadius,
-                center = whiteCenter
-            )
-
-            // Cyan sunlight behind the status pill.
-            val cyanCenter = Offset(
-                size.width * (0.95f - 0.07f * drift),
-                size.height * (0.15f + 0.04f * drift)
-            )
-            val cyanRadius = size.width * 0.82f
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0x7045D8EE), Color(0x1F45D8EE), Color.Transparent),
-                    center = cyanCenter,
-                    radius = cyanRadius
-                ),
-                radius = cyanRadius,
-                center = cyanCenter
-            )
-
-            // Teal haze drifting through the middle of the page.
-            val tealCenter = Offset(
-                size.width * (0.16f + 0.12f * drift),
-                size.height * (0.55f + 0.08f * drift)
-            )
-            val tealRadius = size.width * 0.92f
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0x4212B3AA), Color(0x1412B3AA), Color.Transparent),
-                    center = tealCenter,
-                    radius = tealRadius
-                ),
-                radius = tealRadius,
-                center = tealCenter
-            )
-
-            // Warm dusk glow on the right edge, echoing the artwork's peach undertone.
-            val warmCenter = Offset(
-                size.width * 1.02f,
-                size.height * (0.50f + 0.04f * drift)
-            )
-            val warmRadius = size.width * 0.72f
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0x30D89A72), Color(0x12D89A72), Color.Transparent),
-                    center = warmCenter,
-                    radius = warmRadius
-                ),
-                radius = warmRadius,
-                center = warmCenter
-            )
-
-            // Deep blue anchor at the bottom so the dark nav bar floats.
-            val blueCenter = Offset(
-                size.width * 0.88f,
-                size.height * 1.02f
-            )
-            val blueRadius = size.width * 0.78f
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0x66305C86), Color(0x1F305C86), Color.Transparent),
-                    center = blueCenter,
-                    radius = blueRadius
-                ),
-                radius = blueRadius,
-                center = blueCenter
-            )
-        }
-
-        // Soft diagonal sheen across the top, like light through a window.
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(
-                            Color(0x33FFFFFF),
-                            Color(0x0DFFFFFF),
-                            Color.Transparent
-                        ),
-                        start = Offset(0f, 0f),
-                        end = Offset(1200f, 900f)
-                    )
-                )
-        )
-
-        // Faint cool vignette so the white cards never wash into the sky.
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to Color(0x1AFFFFFF),
-                        0.55f to Color.Transparent,
-                        0.88f to Color(0x14102738),
-                        1f to Color(0x33102738)
-                    )
-                )
-        )
         content()
     }
 }
-
 /** Optional subtle corner accent. The new cards do not need it, but it stays available. */
 @Composable
 fun HudCorners(
@@ -455,7 +304,7 @@ private fun BrandWordmark(
 fun BrandBar(
     armed: Boolean,
     modifier: Modifier = Modifier,
-    version: String = "2.2"
+    version: String = "2.3"
 ) {
     Column(
         modifier
@@ -677,41 +526,27 @@ fun GradientButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(50.dp)
-            .shadow(
-                elevation = 16.dp,
-                shape = buttonShape,
-                ambientColor = Color(0x401B6F94),
-                spotColor = Color(0x55207FA6)
-            )
-            .clip(buttonShape)
-            .background(energyBrush())
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
+    // Flat button (no shadow/gradient) for smoother rendering.
+    Surface(
+        modifier = modifier.fillMaxWidth().height(50.dp),
+        shape = buttonShape,
+        color = TokPalette.Cyan
     ) {
         Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color(0x33FFFFFF), Color(0x0DFFFFFF), Color.Transparent)
-                    )
-                )
-        )
-        Text(
-            text,
-            style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 0.3.sp,
-            color = Color.White
-        )
+            Modifier.fillMaxSize().clickable(onClick = onClick),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text,
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.3.sp,
+                color = Color.White
+            )
+        }
     }
 }
-
-/** Secondary action: a frosted white pill that sits quietly on the glass cards. */
+/** Secondary action: a light pill. */
 @Composable
 fun GlassButton(
     text: String,
@@ -722,24 +557,16 @@ fun GlassButton(
     Surface(
         modifier = modifier.height(46.dp),
         shape = RoundedCornerShape(15.dp),
-        color = Color(0x4DFFFFFF),
-        border = BorderStroke(1.dp, Color(0x66FFFFFF))
+        color = Color(0xFFEAF4F9),
+        border = BorderStroke(1.dp, Color(0xFFD3E4EE))
     ) {
         Row(
-            Modifier
-                .fillMaxSize()
-                .clickable(onClick = onClick)
-                .padding(horizontal = 10.dp),
+            Modifier.fillMaxSize().clickable(onClick = onClick).padding(horizontal = 10.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (icon != null) {
-                Icon(
-                    icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = TokPalette.InkSoft
-                )
+                Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = TokPalette.InkSoft)
                 Spacer(Modifier.width(5.dp))
             }
             Text(
@@ -754,7 +581,6 @@ fun GlassButton(
         }
     }
 }
-
 /** Consistent frosted glass panel used by every screen. */
 @Composable
 fun HudCard(
@@ -762,54 +588,16 @@ fun HudCard(
     accent: Color = MaterialTheme.colorScheme.primary,
     content: @Composable () -> Unit
 ) {
+    // Flat lightweight card (no shadow/gradient layers) for smooth scrolling.
     Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .shadow(
-                elevation = 14.dp,
-                shape = cardShape,
-                ambientColor = Color(0x2413384F),
-                spotColor = Color(0x2E13384F)
-            ),
+        modifier = modifier.fillMaxWidth(),
         shape = cardShape,
-        color = Color.Transparent,
+        color = Color(0xFFF3F9FD),
         border = BorderStroke(1.dp, TokPalette.GlassEdge)
     ) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .background(glassBrush())
-        ) {
-            // Faint accent wash gives each card a sense of depth without noise.
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .background(
-                        Brush.verticalGradient(
-                            0f to accent.copy(alpha = 0.10f),
-                            0.55f to Color.Transparent
-                        )
-                    )
-            )
-            // Top-edge sheen, like light catching a pane of glass.
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .background(
-                        Brush.verticalGradient(
-                            0f to Color(0x59FFFFFF),
-                            0.16f to Color(0x10FFFFFF),
-                            1f to Color.Transparent
-                        )
-                    )
-            )
-            Box {
-                content()
-            }
-        }
+        Column(Modifier.fillMaxWidth()) { content() }
     }
 }
-
 @Composable
 fun NeonIconButton(
     icon: ImageVector,
@@ -863,21 +651,9 @@ fun NeonBottomBar(
             shape = RoundedCornerShape(24.dp),
             color = Color.Transparent,
             border = BorderStroke(1.dp, Color(0x3DFFFFFF)),
-            shadowElevation = 22.dp
+            shadowElevation = 2.dp
         ) {
             Box(Modifier.background(navGlassBrush())) {
-                // Glass sheen across the top edge of the bar.
-                Box(
-                    Modifier
-                        .matchParentSize()
-                        .background(
-                            Brush.verticalGradient(
-                                0f to Color(0x2EFFFFFF),
-                                0.45f to Color.Transparent,
-                                1f to Color(0x14000000)
-                            )
-                        )
-                )
                 Row(
                     Modifier.padding(4.dp),
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
