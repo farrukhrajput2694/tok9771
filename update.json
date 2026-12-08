@@ -1,6 +1,6 @@
 {
-  "versionCode": 28,
-  "versionName": "2.3",
-  "apkUrl": "tok9771-2.3.apk",
-  "notes": "Smoothness fix: removed infinite animations and heavy gradient/shadow rendering (static background, lighter cards/buttons/nav) to eliminate jank and restore smooth scrolling. Keeps the 2.0 hero card look, 2.1 branding, and automatic time sync from the 9771 token SMS. SMS automation unchanged."
+  "versionCode": 29,
+  "versionName": "2.4",
+  "apkUrl": "tok9771-2.4.apk",
+  "notes": "Performance pass for smoother scrolling: removed tab/banner transition animations, removed animated progress/nav state and content-size animations, and simplified rendering paths to cut frame jank. Keeps the 2.0 hero card look, 2.1 branding, and automatic time sync from the 9771 token SMS. SMS automation unchanged."
 }

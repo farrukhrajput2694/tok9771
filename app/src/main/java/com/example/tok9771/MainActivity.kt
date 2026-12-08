@@ -1,4 +1,4 @@
-﻿package com.example.tok9771
+package com.example.tok9771
 
 import android.Manifest
 import android.content.Intent
@@ -12,21 +12,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -245,99 +230,49 @@ private fun TokApp() {
         ) {
             BrandBar(armed = armed, version = versionName)
             val pendingUpdate = UpdateHub.pending
-            AnimatedVisibility(
-                visible = pendingUpdate != null &&
-                    pendingUpdate.versionCode > UpdateHub.dismissedCode,
-                enter = fadeIn(tween(260, easing = FastOutSlowInEasing)) +
-                    expandVertically(
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioLowBouncy,
-                            stiffness = Spring.StiffnessMediumLow
-                        )
-                    ),
-                exit = fadeOut(tween(180)) + shrinkVertically(tween(200, easing = FastOutSlowInEasing))
-            ) {
-                pendingUpdate?.let { info ->
-                    UpdateBanner(
-                        info = info,
-                        onOpen = { tab = 1 },
-                        onInstall = {
-                            if (!UpdateInstaller.downloading) {
-                                scope.launch {
-                                    UpdateInstaller.downloadAndInstall(context, info)
-                                    UpdateInstaller.error?.let { snackbar.showSnackbar(it) }
-                                }
+            if (pendingUpdate != null && pendingUpdate.versionCode > UpdateHub.dismissedCode) {
+                val info = pendingUpdate
+                UpdateBanner(
+                    info = info,
+                    onOpen = { tab = 1 },
+                    onInstall = {
+                        if (!UpdateInstaller.downloading) {
+                            scope.launch {
+                                UpdateInstaller.downloadAndInstall(context, info)
+                                UpdateInstaller.error?.let { snackbar.showSnackbar(it) }
                             }
-                        },
-                        onDismiss = { UpdateHub.dismiss(context) }
-                    )
-                }
+                        }
+                    },
+                    onDismiss = { UpdateHub.dismiss(context) }
+                )
             }
             Box(Modifier.fillMaxSize().weight(1f)) {
-                AnimatedContent(
-                    targetState = tab,
-                    transitionSpec = {
-                        val forward = targetState > initialState
-                        val slideIn = slideInHorizontally(
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioLowBouncy,
-                                stiffness = Spring.StiffnessMediumLow
-                            )
-                        ) { full -> if (forward) full / 10 else -full / 10 }
-                        val slideOut = slideOutHorizontally(
-                            animationSpec = tween(220, easing = FastOutSlowInEasing)
-                        ) { full -> if (forward) -full / 10 else full / 10 }
-                        (fadeIn(tween(240, easing = FastOutSlowInEasing)) + scaleIn(
-                            initialScale = 0.985f,
-                            animationSpec = tween(240, easing = FastOutSlowInEasing)
-                        ) + slideIn) togetherWith
-                            (fadeOut(tween(180, easing = FastOutSlowInEasing)) + scaleOut(
-                                targetScale = 0.985f,
-                                animationSpec = tween(180, easing = FastOutSlowInEasing)
-                            ) + slideOut)
-                    },
-                    label = "tab-content"
-                ) { currentTab ->
-                    when (currentTab) {
-                        0 -> HomeScreen(
-                            tick = tick,
-                            onRefresh = { tick++ },
-                            onOpenSettings = { tab = 2 },
-                            onOpenActivity = { tab = 3 },
-                            onOpenUpdates = { tab = 1 },
-                            snackbar = snackbar
-                        )
-
-                        1 -> UpdateScreen(
-                            tick = tick,
-                            snackbar = snackbar
-                        )
-
-                        2 -> SettingsScreen(
-                            tick = tick,
-                            onRefresh = { tick++ },
-                            onRequestPermissions = {
-                                val missing = requiredPermissions.filter {
-                                    !hasPermission(context, it)
-                                }
-                                if (missing.isNotEmpty()) {
-                                    permissionLauncher.launch(missing.toTypedArray())
-                                } else {
-                                    scope.launch {
-                                        snackbar.showSnackbar("All permissions are already granted")
-                                    }
-                                }
-                            },
-                            onOpenExactAlarmSettings = { openExactAlarmSettings() },
-                            onOpenUpdates = { tab = 1 },
-                            snackbar = snackbar
-                        )
-
-                        else -> ActivityScreen(
-                            tick = tick,
-                            onRefresh = { tick++ }
-                        )
-                    }
+                when (tab) {
+                    0 -> HomeScreen(
+                        tick = tick,
+                        onRefresh = { tick++ },
+                        onOpenSettings = { tab = 2 },
+                        onOpenActivity = { tab = 3 },
+                        onOpenUpdates = { tab = 1 },
+                        snackbar = snackbar
+                    )
+                    1 -> UpdateScreen(tick = tick, snackbar = snackbar)
+                    2 -> SettingsScreen(
+                        tick = tick,
+                        onRefresh = { tick++ },
+                        onRequestPermissions = {
+                            val missing = requiredPermissions.filter { !hasPermission(context, it) }
+                            if (missing.isNotEmpty()) {
+                                permissionLauncher.launch(missing.toTypedArray())
+                            } else {
+                                scope.launch { snackbar.showSnackbar("All permissions are already granted") }
+                            }
+                        },
+                        onOpenExactAlarmSettings = { openExactAlarmSettings() },
+                        onOpenUpdates = { tab = 1 },
+                        snackbar = snackbar
+                    )
+                    else -> ActivityScreen(tick = tick, onRefresh = { tick++ })
                 }
             }
         }

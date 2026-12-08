@@ -4,11 +4,7 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
 import android.content.pm.PackageManager
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -185,11 +181,7 @@ fun NeonProgressBar(
     modifier: Modifier = Modifier,
     height: Dp = 7.dp
 ) {
-    val animated by animateFloatAsState(
-        targetValue = progress.coerceIn(0f, 1f),
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
-        label = "bar-progress"
-    )
+    val p = progress.coerceIn(0f, 1f)
     Box(
         modifier
             .fillMaxWidth()
@@ -199,10 +191,10 @@ fun NeonProgressBar(
     ) {
         Box(
             Modifier
-                .fillMaxWidth(animated)
+                .fillMaxWidth(p)
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(50))
-                .background(energyBrush())
+                .background(TokPalette.Cyan)
         )
     }
 }
@@ -214,11 +206,7 @@ fun ProgressRing(
     color: Color,
     modifier: Modifier = Modifier
 ) {
-    val animated by animateFloatAsState(
-        targetValue = progress.coerceIn(0f, 1f),
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
-        label = "ring-progress"
-    )
+    val p = progress.coerceIn(0f, 1f)
     val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
     Box(modifier, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
@@ -230,13 +218,11 @@ fun ProgressRing(
                 useCenter = false,
                 style = Stroke(width = stroke, cap = StrokeCap.Round)
             )
-            if (animated > 0.001f) {
+            if (p > 0.001f) {
                 drawArc(
-                    brush = Brush.sweepGradient(
-                        listOf(color, TokPalette.Teal, TokPalette.Indigo, color)
-                    ),
+                    color = color,
                     startAngle = -90f,
-                    sweepAngle = 360f * animated,
+                    sweepAngle = 360f * p,
                     useCenter = false,
                     style = Stroke(width = stroke, cap = StrokeCap.Round)
                 )
@@ -244,10 +230,8 @@ fun ProgressRing(
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                "${(animated * 100).toInt()}%",
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontFamily = FontFamily.SansSerif
-                ),
+                "${(p * 100).toInt()}%",
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -304,7 +288,7 @@ private fun BrandWordmark(
 fun BrandBar(
     armed: Boolean,
     modifier: Modifier = Modifier,
-    version: String = "2.3"
+    version: String = "2.4"
 ) {
     Column(
         modifier
@@ -660,24 +644,8 @@ fun NeonBottomBar(
                 ) {
                     tabs.forEachIndexed { index, tab ->
                         val active = index == selected
-                        val background by animateColorAsState(
-                            targetValue = if (active) {
-                                Color(0x6645C6CC)
-                            } else {
-                                Color.Transparent
-                            },
-                            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                            label = "nav-background"
-                        )
-                        val foreground by animateColorAsState(
-                            targetValue = if (active) {
-                                Color(0xFFFFFFFF)
-                            } else {
-                                Color(0xFFE8F2F7)
-                            },
-                            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                            label = "nav-foreground"
-                        )
+                        val background = if (active) Color(0x6645C6CC) else Color.Transparent
+                        val foreground = if (active) Color(0xFFFFFFFF) else Color(0xFFE8F2F7)
                         Column(
                             modifier = Modifier
                                 .weight(1f)

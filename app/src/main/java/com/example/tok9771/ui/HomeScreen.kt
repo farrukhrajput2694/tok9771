@@ -5,14 +5,6 @@ package com.example.tok9771.ui
 import android.Manifest
 import android.os.Build
 import android.os.PowerManager
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -265,8 +257,8 @@ fun HomeScreen(
                     sentForDate -> "TOK already sent for this date"
                     sendDateTime != null && now.isBefore(sendDateTime) ->
                         "TOK in ${formatDuration(Duration.between(now, sendDateTime))} " +
-                            "Â· ${Scheduler.formatMinute(effectiveSend)}"
-                    autoSendOn -> "Auto-send is on Â· ${Scheduler.formatMinute(effectiveSend)}"
+                            "Ãƒâ€šÃ‚Â· ${Scheduler.formatMinute(effectiveSend)}"
+                    autoSendOn -> "Auto-send is on Ãƒâ€šÃ‚Â· ${Scheduler.formatMinute(effectiveSend)}"
                     else -> "Auto-send is off"
                 },
                 onSendNow = { confirmSend = true },
@@ -377,13 +369,7 @@ private fun HeroCard(
 
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
-            .animateContentSize(
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioLowBouncy,
-                    stiffness = Spring.StiffnessMediumLow
-                )
-            ),
+            .fillMaxWidth(),
         shape = shape,
         color = Color(0xFFF2F8FC),
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.90f)),
@@ -608,13 +594,7 @@ private fun EmptyHeroCard(onScan: () -> Unit, scanning: Boolean = false, onSetDa
 
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
-            .animateContentSize(
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioLowBouncy,
-                    stiffness = Spring.StiffnessMediumLow
-                )
-            ),
+            .fillMaxWidth(),
         shape = shape,
         color = Color(0xFFF2F8FC),
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.90f)),
@@ -774,7 +754,7 @@ private fun HomeUpdateCard(
                         color = TokPalette.Green
                     )
                     Text(
-                        "v${info.versionName} Â· code ${info.versionCode}",
+                        "v${info.versionName} Ãƒâ€šÃ‚Â· code ${info.versionCode}",
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontFamily = FontFamily.Monospace
                         ),
@@ -814,7 +794,7 @@ private fun HomeUpdateCard(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            "Downloading and verifying the new APKÂ·",
+                            "Downloading and verifying the new APKÃƒâ€šÃ‚Â·",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -931,7 +911,7 @@ private fun UpdateStatusCard(onOpenUpdates: () -> Unit) {
                     when {
                         hasUpdate -> "v${pending!!.versionName} is ready to install"
                         UpdateHub.upToDate -> "You are on the latest build"
-                        UpdateHub.error != null -> "Update check failed Â· tap to review"
+                        UpdateHub.error != null -> "Update check failed Ãƒâ€šÃ‚Â· tap to review"
                         else -> "Open the update center to check for new builds"
                     },
                     style = MaterialTheme.typography.bodySmall,
@@ -1123,7 +1103,7 @@ private fun RecentActivityCard(logs: List<String>, onOpenActivity: () -> Unit) {
             } else {
                 logs.take(3).forEach { line ->
                     Text(
-                        "Â· $line",
+                        "Ãƒâ€šÃ‚Â· $line",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
